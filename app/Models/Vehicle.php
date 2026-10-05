@@ -15,7 +15,18 @@ class Vehicle extends Model
             return '';
         }
 
-        return str_starts_with($this->foto, 'http') ? $this->foto : \Illuminate\Support\Facades\Storage::url($this->foto);
+        // URL eksternal (mis. data lama dari Wikimedia) dibiarkan apa adanya
+        if (str_starts_with($this->foto, 'http')) {
+            return $this->foto;
+        }
+
+        // Aset lokal di folder public/ (mis. /img/armada/innova-reborn.jpg)
+        if (str_starts_with($this->foto, '/')) {
+            return asset(ltrim($this->foto, '/'));
+        }
+
+        // File unggahan mitra di storage/app/public
+        return \Illuminate\Support\Facades\Storage::url($this->foto);
     }
 
     protected $fillable = [

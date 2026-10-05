@@ -21,12 +21,12 @@ use Illuminate\Support\Facades\Hash;
 class Fleet2026Seeder extends Seeder
 {
     private const FOTO = [
-        'avanza' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/2019_Toyota_Avanza_1.3_E_%28front%29%2C_Batu_City.jpg/1280px-2019_Toyota_Avanza_1.3_E_%28front%29%2C_Batu_City.jpg',
-        'ertiga' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/2024_Suzuki_Ertiga_1.5_GLX_Hybrid_in_Snow_White_Pearl%2C_front_right%2C_06-16-2024.jpg/1280px-2024_Suzuki_Ertiga_1.5_GLX_Hybrid_in_Snow_White_Pearl%2C_front_right%2C_06-16-2024.jpg',
-        'innova_reborn' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Toyota_Innova_Reborn_2022.jpg/1280px-Toyota_Innova_Reborn_2022.jpg',
-        'hiace' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/2019_Toyota_HiAce_Premio_2.8_GDH322R_%2820190722%29.jpg/1280px-2019_Toyota_HiAce_Premio_2.8_GDH322R_%2820190722%29.jpg',
-        'xl7' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/2022_Suzuki_XL7_Alpha_FF_1.5_NC22S_%2820220405%29.jpg/1280px-2022_Suzuki_XL7_Alpha_FF_1.5_NC22S_%2820220405%29.jpg',
-        'zenix' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/2022_Toyota_Kijang_Innova_Zenix_V_%28Indonesia%29_front_view.jpg/1280px-2022_Toyota_Kijang_Innova_Zenix_V_%28Indonesia%29_front_view.jpg',
+        'avanza' => '/img/armada/toyota-avanza.jpg',
+        'ertiga' => '/img/armada/suzuki-ertiga.jpg',
+        'innova_reborn' => '/img/armada/innova-reborn.jpg',
+        'hiace' => '/img/armada/hiace-premio.jpg',
+        'xl7' => '/img/armada/suzuki-xl7.jpg',
+        'zenix' => '/img/armada/innova-zenix.jpg',
     ];
 
     /** nama, plat, warna, jenis, kapasitas, layanan, kota_operasi, sopir email, tarif harian tanpa sopir, dengan sopir, foto, brand, tahun, transmisi, bahan bakar */
