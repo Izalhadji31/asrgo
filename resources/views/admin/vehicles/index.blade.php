@@ -126,7 +126,7 @@
                                         </div>
                                     </td>
                                     <td class="px-5 py-4 font-[IBM_Plex_Mono] text-slate-700">{{ $vehicle->plat_nomor }}</td>
-                                    <td class="px-5 py-4 text-slate-600">{{ ucfirst($vehicle->jenis) }}</td>
+                                    <td class="px-5 py-4 text-slate-600">{{ $vehicle->jenis_label }}</td>
                                     <td class="px-5 py-4 text-slate-600">{{ $vehicle->kapasitas_penumpang }} orang</td>
                                     <td class="px-5 py-4 text-slate-600">{{ $vehicle->prioritas_travel ?: 'Urutan daftar' }}</td>
                                     <td class="px-5 py-4">

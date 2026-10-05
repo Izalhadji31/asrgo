@@ -207,7 +207,7 @@ class BookingController extends Controller
             'nama' => $vehicle->nama,
             'plat_nomor' => $vehicle->plat_nomor,
             'foto' => $vehicle->foto_url,
-            'jenis' => $vehicle->jenis,
+            'jenis' => $vehicle->jenis_label,
             'harga' => $vehicle->harga_sewa_dengan_sopir_per_hari,
             'harga_tanpa_sopir' => $vehicle->harga_sewa_tanpa_sopir_per_hari,
             'harga_dengan_sopir' => $vehicle->harga_sewa_dengan_sopir_per_hari,
@@ -293,7 +293,7 @@ class BookingController extends Controller
                             'nama' => $vehicle->nama,
                             'plat_nomor' => $vehicle->plat_nomor,
                             'foto' => $vehicle->foto_url,
-                            'jenis' => $vehicle->jenis,
+                            'jenis' => $vehicle->jenis_label,
                             'kapasitas_penumpang' => $vehicle->kapasitas_penumpang,
                         ],
                         'driver' => $vehicle->sopir ? (object) [

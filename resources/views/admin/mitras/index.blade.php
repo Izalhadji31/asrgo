@@ -71,7 +71,7 @@
                                             </div>
                                         </td>
                                         <td class="px-5 py-4 font-[IBM_Plex_Mono] text-slate-700">{{ $vehicle->plat_nomor }}</td>
-                                        <td class="px-5 py-4 text-slate-600">{{ ucfirst($vehicle->jenis) }}</td>
+                                        <td class="px-5 py-4 text-slate-600">{{ $vehicle->jenis_label }}</td>
                                         <td class="px-5 py-4">
                                             <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $status['class'] }}">{{ $status['label'] }}</span>
                                         </td>

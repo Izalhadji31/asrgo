@@ -136,7 +136,7 @@
                             <div>
                                 <p class="text-xs text-slate-400">Unit / Jenis</p>
                                 <p class="mt-0.5 font-semibold text-slate-800">{{ $booking->vehicle?->nama ?? '-' }}</p>
-                                <p class="text-xs text-slate-500">{{ $booking->vehicle?->jenis ?? '-' }}</p>
+                                <p class="text-xs text-slate-500">{{ $booking->vehicle?->jenis_label ?? '-' }}</p>
                             </div>
                             <div>
                                 <p class="text-xs text-slate-400">Nomor Plat</p>

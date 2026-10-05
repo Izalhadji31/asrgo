@@ -29,6 +29,14 @@ class Vehicle extends Model
         return \Illuminate\Support\Facades\Storage::url($this->foto);
     }
 
+    /** Label jenis yang enak dibaca: mpv_premium -> MPV Premium, minibus -> Minibus */
+    public function getJenisLabelAttribute(): string
+    {
+        $label = ucwords(str_replace('_', ' ', (string) $this->jenis));
+
+        return str_ireplace(['Mpv', 'Suv'], ['MPV', 'SUV'], $label);
+    }
+
     protected $fillable = [
         'mitra_id',
         'sopir_id',
