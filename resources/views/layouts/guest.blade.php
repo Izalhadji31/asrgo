@@ -8,13 +8,12 @@
         <title>{{ config('app.name', 'Laravel') }}</title>
 
         <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <!-- Aset lokal (siap offline, tanpa CDN) -->
+        <link rel="stylesheet" href="{{ asset('fonts/layouts.css') }}">
+        <link rel="stylesheet" href="{{ asset('vendor/fontawesome/all.min.css') }}">
 
-        <!-- Tailwind CSS CDN -->
-        <script src="https://cdn.tailwindcss.com"></script>
+        <!-- Tailwind CSS -->
+        <script src="{{ asset('vendor/tailwind.js') }}"></script>
 
         <style>
             body {

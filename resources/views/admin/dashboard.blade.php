@@ -149,7 +149,7 @@ $stats = [
         </div>
     </section>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ asset('vendor/chart.umd.min.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const chartData = @json($chartData);
