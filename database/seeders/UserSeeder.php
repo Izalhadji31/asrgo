@@ -20,12 +20,17 @@ class UserSeeder extends Seeder
             ['Customer', 'customer@asrgo.test', 'customer'],
         ];
 
+        // Akun demo: password diambil dari .env DEMO_ACCOUNT_PASSWORD (default "password" untuk demo sidang).
+        // Untuk produksi: set DEMO_ACCOUNT_PASSWORD ke nilai kuat SEBELUM menjalankan seeder, atau
+        // jangan jalankan seeder ini sama sekali (buat akun asli lewat menu Kelola Pengguna).
+        $password = env('DEMO_ACCOUNT_PASSWORD', 'password');
+
         foreach ($users as [$nama, $email, $role]) {
             $user = User::firstOrCreate(
                 ['email' => $email],
                 [
                     'name' => $nama,
-                    'password' => bcrypt('password'),
+                    'password' => bcrypt($password),
                     'role' => $role,
                     'email_verified_at' => now(),
                 ]

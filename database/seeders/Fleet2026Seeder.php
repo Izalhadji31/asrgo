@@ -77,7 +77,7 @@ class Fleet2026Seeder extends Seeder
                 [
                     'name' => $nama,
                     'role' => 'driver',
-                    'password' => Hash::make('password'),
+                    'password' => Hash::make(env('DEMO_ACCOUNT_PASSWORD', 'password')),
                     'email_verified_at' => now(),
                 ]
             );
