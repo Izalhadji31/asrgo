@@ -65,10 +65,20 @@ class PaymentService
             $transaction['enabled_payments'] = $enabledPayments;
         }
 
-        $response = Http::timeout(15)
+        // Midtrans mendukung override URL notifikasi per transaksi lewat header ini
+        // (X-Append-Notification, maksimal 3 URL). Dipakai saat demo lokal: URL tunnel
+        // publik dikirim bersama transaksi supaya notifikasi pembayaran masuk otomatis
+        // ke laptop ini, tanpa perlu mengubah setelan di dashboard Midtrans.
+        $request = Http::timeout(15)
             ->withBasicAuth($serverKey, '')
-            ->acceptJson()
-            ->post(config('services.midtrans.api_url'), $transaction);
+            ->acceptJson();
+
+        $notificationUrl = trim((string) config('services.midtrans.notification_url'));
+        if ($notificationUrl !== '') {
+            $request = $request->withHeaders(['X-Append-Notification' => $notificationUrl]);
+        }
+
+        $response = $request->post(config('services.midtrans.api_url'), $transaction);
 
         $token = $response->json('token');
         if ($response->failed() || ! is_string($token) || $token === '') {

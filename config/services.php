@@ -54,6 +54,9 @@ return [
             'trim',
             explode(',', (string) env('MIDTRANS_ENABLED_PAYMENTS', ''))
         ))),
+        // URL notifikasi tambahan (mis. tunnel publik saat demo di laptop).
+        // Kosong = perilaku normal (pakai setelan dashboard Midtrans).
+        'notification_url' => env('MIDTRANS_NOTIFICATION_URL'),
     ],
 
 ];
