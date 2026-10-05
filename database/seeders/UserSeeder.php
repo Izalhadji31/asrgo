@@ -16,12 +16,12 @@ class UserSeeder extends Seeder
         $users = [
             ['Admin', 'admin@asrgo.test', 'admin'],
             ['Mitra', 'mitra@asrgo.test', 'mitra'],
-            ['Driver', 'driver@asrgo.test', 'driver'],
+            ['Imam Hasyim', 'driver@asrgo.test', 'driver'],
             ['Customer', 'customer@asrgo.test', 'customer'],
         ];
 
         foreach ($users as [$nama, $email, $role]) {
-            User::firstOrCreate(
+            $user = User::firstOrCreate(
                 ['email' => $email],
                 [
                     'name' => $nama,
@@ -30,6 +30,12 @@ class UserSeeder extends Seeder
                     'email_verified_at' => now(),
                 ]
             );
+
+            // Sinkronkan nama kalau berubah (mis. akun sopir demo dulu bernama "Driver"),
+            // tanpa menimpa password/kredensial yang sudah ada.
+            if (! $user->wasRecentlyCreated && $user->name !== $nama) {
+                $user->update(['name' => $nama]);
+            }
         }
     }
 }
