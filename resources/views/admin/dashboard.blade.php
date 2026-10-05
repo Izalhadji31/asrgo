@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 scales: {
                     y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#e2e8f0' } },
-                    y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: (v) => v >= 1000000 ? (v / 1000000).toFixed(1) + ' jt' : v } }
+                    y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { maxTicksLimit: 5, callback: (v) => v >= 1000000 ? (v / 1000000).toFixed(1) + ' jt' : (v >= 1000 ? (v / 1000) + ' rb' : v) } }
                 }
             }
         });
