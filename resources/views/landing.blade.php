@@ -1,448 +1,300 @@
+{{--
+    Halaman depan ASR GO — ditulis ulang 5 Oktober 2026.
+    Sebelumnya: template berbahasa Inggris dengan pencarian palsu (alert "dalam implementasi nyata..."),
+    form kontak tanpa tujuan, 8 tautan mati, dan data kontak karangan (alamat Jakarta).
+    Sekarang: bahasa Indonesia, TANPA emoji, hanya menampilkan data NYATA dari basis data.
+    Aset dimuat lokal (tanpa CDN) supaya tetap tampil walau tanpa internet.
+--}}
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ASR GO - Travel Application</title>
-    <link rel="stylesheet" href="{{ asset('vendor/app.css') }}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ASR GO - CV. IzalhadjiTravel | Travel &amp; Rental Mobil Flores</title>
+    <meta name="description" content="ASR GO oleh CV. IzalhadjiTravel: pemesanan travel Ende-Mbay dan rental mobil di Pulau Flores. Cek ketersediaan armada, harga transparan, pembayaran online atau tunai di kantor.">
+
+    <link rel="stylesheet" href="{{ asset('fonts/layouts.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/all.min.css') }}">
-    <style>
-        @import url('{{ asset('fonts/poppins.css') }}');
-
-        body {
-            font-family: 'Poppins', sans-serif;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('vendor/app.css') }}">
 </head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
 
-<body class="bg-white">
-    <!-- Navigation -->
-    <nav class="bg-white shadow-md fixed w-full z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center">
-                    <span class="text-2xl font-bold text-blue-900">ASR GO</span>
-                </div>
-                <div class="hidden md:flex space-x-8">
-                    <a href="#home" class="text-gray-700 hover:text-blue-900 transition">Home</a>
-                    <a href="#features" class="text-gray-700 hover:text-blue-900 transition">Features</a>
-                    <a href="#about" class="text-gray-700 hover:text-blue-900 transition">About</a>
-                    <a href="#contact" class="text-gray-700 hover:text-blue-900 transition">Contact</a>
-                </div>
-                <div class="flex space-x-4">
-                    <a href="{{ route('login') }}" class="text-blue-900 hover:text-blue-800 transition">Login</a>
-                    <a href="{{ route('register') }}" class="bg-blue-900 text-white px-4 py-2 rounded-lg hover:bg-blue-800 transition">Register</a>
-                </div>
+    {{-- Navigasi --}}
+    <header class="sticky top-0 z-20 border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+            <div class="flex items-baseline gap-2">
+                <span class="font-[Barlow_Condensed] text-2xl font-bold tracking-wide text-blue-900">ASR GO</span>
+                <span class="hidden text-sm text-slate-500 sm:inline">CV. IzalhadjiTravel</span>
+            </div>
+
+            <nav class="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
+                <a href="#layanan" class="hover:text-blue-900">Layanan</a>
+                <a href="#armada" class="hover:text-blue-900">Armada</a>
+                <a href="#cara-pesan" class="hover:text-blue-900">Cara Pesan</a>
+                <a href="#keunggulan" class="hover:text-blue-900">Keunggulan</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <a href="{{ route('login') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Masuk</a>
+                <a href="{{ route('register') }}" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-950">Daftar</a>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <!-- Hero Section -->
-    <section id="home" class="bg-gradient-to-br from-blue-900 to-blue-950 min-h-screen flex items-center pt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
-            <div class="text-center text-white mb-12">
-                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-                    Travel Made Simple with ASR GO
-                </h1>
-                <p class="text-xl text-blue-100 max-w-3xl mx-auto">
-                    Your trusted travel partner for comfortable and reliable journeys. Book trips, track drivers, and enjoy seamless travel experiences.
-                </p>
+    <main class="mx-auto max-w-6xl space-y-6 px-5 py-8">
+
+        {{-- Bagian utama --}}
+        <section class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm md:p-10">
+            <span class="inline-flex items-center gap-2 rounded-full bg-blue-900/5 px-3 py-1 text-xs font-semibold text-blue-900">
+                <i class="fas fa-map-location-dot"></i> Travel &amp; Rental Mobil &mdash; Pulau Flores
+            </span>
+
+            <h1 class="mt-5 max-w-3xl font-[Barlow_Condensed] text-4xl font-bold leading-tight text-slate-900 md:text-5xl">
+                Pesan travel dan rental mobil di Flores tanpa ribet
+            </h1>
+
+            <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
+                ASR GO membantu Anda melihat ketersediaan armada, tarif yang jelas, dan status pemesanan
+                secara langsung. Pembayaran bisa dilakukan online maupun tunai di kantor, dan tiket serta
+                bukti pembayaran dapat dicetak setelah pesanan terkonfirmasi.
+            </p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+                <a href="{{ route('login') }}" class="rounded-lg bg-blue-900 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-950">
+                    Masuk untuk Memesan
+                </a>
+                <a href="{{ route('register') }}" class="rounded-lg border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                    Daftar Akun Baru
+                </a>
             </div>
 
-            <!-- Search Form -->
-            <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-4xl mx-auto">
-                <!-- Category Selection -->
-                <div class="flex flex-wrap justify-center gap-4 mb-8">
-                    <button onclick="selectCategory('rental')" id="btn-rental" class="category-btn px-6 py-3 rounded-lg font-semibold transition text-white" style="background-color: #1e3a8a;">
-                        <i class="fas fa-car mr-2"></i>Rental Mobil
-                    </button>
-                    <button onclick="selectCategory('travel')" id="btn-travel" class="category-btn px-6 py-3 rounded-lg font-semibold transition text-gray-700 hover:bg-gray-300" style="background-color: #e5e7eb;">
-                        <i class="fas fa-bus mr-2"></i>Travel
-                    </button>
-                </div>
+            <p class="mt-4 text-xs text-slate-500">
+                Pemesanan dilakukan setelah Anda masuk ke akun, supaya jadwal, data penumpang, dan riwayat
+                transaksi tercatat rapi di sistem.
+            </p>
 
-                <!-- Search Fields -->
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-gray-700 font-medium mb-2">
-                            <i class="fas fa-calendar text-blue-900 mr-2"></i>Tanggal
-                        </label>
-                        <input type="date" id="date" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900">
-                    </div>
-                    <div id="time-field">
-                        <label class="block text-gray-700 font-medium mb-2">
-                            <i class="fas fa-clock text-blue-900 mr-2"></i>Jam
-                        </label>
-                        <input type="time" id="time" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900">
-                    </div>
-                    <div id="travel-origin-field" class="hidden">
-                        <label class="block text-gray-700 font-medium mb-2">
-                            <i class="fas fa-map-marker-alt text-blue-900 mr-2"></i>Kota Asal
-                        </label>
-                        <input type="text" id="travel-origin" placeholder="Contoh: Jakarta" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900">
-                    </div>
-                    <div id="travel-destination-field" class="hidden">
-                        <label class="block text-gray-700 font-medium mb-2">
-                            <i class="fas fa-map-marker-alt text-blue-900 mr-2"></i>Kota Tujuan
-                        </label>
-                        <input type="text" id="travel-destination" placeholder="Contoh: Bandung" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900">
-                    </div>
-                    <div id="duration-field">
-                        <label class="block text-gray-700 font-medium mb-2">
-                            <i class="fas fa-hourglass-half text-blue-900 mr-2"></i>Durasi Sewa
-                        </label>
-                        <select id="duration" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900">
-                            <option value="">Pilih durasi</option>
-                            <option value="1">1 Jam</option>
-                            <option value="2">2 Jam</option>
-                            <option value="3">3 Jam</option>
-                            <option value="4">4 Jam</option>
-                            <option value="6">6 Jam</option>
-                            <option value="8">8 Jam</option>
-                            <option value="12">12 Jam</option>
-                            <option value="24">24 Jam</option>
-                            <option value="48">2 Hari</option>
-                            <option value="72">3 Hari</option>
-                            <option value="168">7 Hari</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Search Button -->
-                <div class="mt-8 text-center">
-                    <button onclick="searchService()" class="bg-blue-900 text-white px-12 py-4 rounded-lg font-semibold hover:bg-blue-800 transition text-lg">
-                        <i class="fas fa-search mr-2"></i>Cari Sekarang
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Features Section -->
-    <section id="features" class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Why Choose ASR GO?</h2>
-                <p class="text-gray-600 max-w-2xl mx-auto">Experience the best travel services with our comprehensive platform designed for all your transportation needs.</p>
-            </div>
-            <div class="grid md:grid-cols-3 gap-8">
-                <div class="bg-blue-50 rounded-xl p-8 hover:shadow-lg transition">
-                    <div class="bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                        <i class="fas fa-users text-2xl text-white"></i>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Multi-Role Platform</h3>
-                    <p class="text-gray-600">Admin, Mitra, Driver, and Customer roles - everyone has their dedicated dashboard for seamless operations.</p>
-                </div>
-                <div class="bg-blue-50 rounded-xl p-8 hover:shadow-lg transition">
-                    <div class="bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                        <i class="fas fa-mobile-alt text-2xl text-white"></i>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-800 mb-3">User-Friendly Interface</h3>
-                    <p class="text-gray-600">Intuitive design built with Laravel and Tailwind CSS for smooth navigation on desktop and mobile devices.</p>
-                </div>
-                <div class="bg-blue-50 rounded-xl p-8 hover:shadow-lg transition">
-                    <div class="bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                        <i class="fas fa-lock text-2xl text-white"></i>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Secure Authentication</h3>
-                    <p class="text-gray-600">Role-based access control ensures users can only access authorized sections and data.</p>
-                </div>
-                <div class="bg-blue-50 rounded-xl p-8 hover:shadow-lg transition">
-                    <div class="bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                        <i class="fas fa-bolt text-2xl text-white"></i>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Fast Booking System</h3>
-                    <p class="text-gray-600">Quick and efficient booking process with real-time availability and instant confirmation.</p>
-                </div>
-                <div class="bg-blue-50 rounded-xl p-8 hover:shadow-lg transition">
-                    <div class="bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                        <i class="fas fa-headset text-2xl text-white"></i>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-800 mb-3">24/7 Support</h3>
-                    <p class="text-gray-600">Round-the-clock customer support to assist you with any queries or issues.</p>
-                </div>
-                <div class="bg-blue-50 rounded-xl p-8 hover:shadow-lg transition">
-                    <div class="bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                        <i class="fas fa-dollar-sign text-2xl text-white"></i>
-                    </div>
-                    <h3 class="text-xl font-semibold text-gray-800 mb-3">Competitive Pricing</h3>
-                    <p class="text-gray-600">Affordable rates with transparent pricing - no hidden charges or surprises.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="py-20 bg-blue-900">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-2 gap-12 items-center">
+            {{-- Ringkasan data nyata dari sistem --}}
+            <dl class="mt-8 grid gap-4 border-t border-slate-200 pt-6 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">About ASR GO</h2>
-                    <p class="text-blue-100 mb-6">
-                        ASR GO is a modern travel application designed to make your journeys comfortable, safe, and convenient. Our platform connects customers with trusted drivers and partners, ensuring a seamless travel experience.
+                    <dt class="text-sm text-slate-500">Armada terdaftar</dt>
+                    <dd class="font-[IBM_Plex_Mono] text-2xl font-semibold text-blue-900">{{ $jumlahArmada }} unit</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-slate-500">Unit tersedia saat ini</dt>
+                    <dd class="font-[IBM_Plex_Mono] text-2xl font-semibold text-[#3F7D6C]">{{ $jumlahUnitTersedia }} unit</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-slate-500">Sopir terdaftar</dt>
+                    <dd class="font-[IBM_Plex_Mono] text-2xl font-semibold text-blue-900">{{ $jumlahSopir }} orang</dd>
+                </div>
+                <div>
+                    <dt class="text-sm text-slate-500">Penilaian pelanggan</dt>
+                    <dd class="font-[IBM_Plex_Mono] text-2xl font-semibold text-[#E8A33D]">
+                        @if ($ratingRataRata)
+                            {{ number_format($ratingRataRata, 1, ',', '.') }} / 5
+                        @else
+                            Belum ada
+                        @endif
+                    </dd>
+                    <dd class="text-xs text-slate-500">dari {{ $jumlahUlasan }} ulasan pelanggan</dd>
+                </div>
+            </dl>
+        </section>
+
+        {{-- Layanan --}}
+        <section id="layanan" class="scroll-mt-24">
+            <h2 class="mb-4 font-[Barlow_Condensed] text-2xl font-bold text-slate-900">Dua layanan utama</h2>
+
+            <div class="grid gap-6 md:grid-cols-2">
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-900/5 text-blue-900">
+                            <i class="fas fa-car-side"></i>
+                        </span>
+                        <h3 class="font-[Barlow_Condensed] text-xl font-bold text-slate-900">Rental Mobil</h3>
+                    </div>
+
+                    <p class="mt-4 text-sm leading-relaxed text-slate-600">
+                        Sewa mobil harian untuk kebutuhan dalam kota maupun perjalanan antar kabupaten.
+                        Bisa lepas kunci atau memakai sopir.
                     </p>
-                    <p class="text-blue-100 mb-6">
-                        With our multi-role system, we provide dedicated dashboards for admins, partners, drivers, and customers, each tailored to their specific needs and responsibilities.
+
+                    <ul class="mt-4 space-y-2 text-sm text-slate-600">
+                        <li><i class="fas fa-check mr-2 text-[#3F7D6C]"></i>Pilihan dengan sopir atau lepas kunci</li>
+                        <li><i class="fas fa-check mr-2 text-[#3F7D6C]"></i>Durasi mulai 12 jam sampai 7 hari</li>
+                        <li><i class="fas fa-check mr-2 text-[#3F7D6C]"></i>Satu unit satu sopir tetap, jadi lebih terkoordinasi</li>
+                    </ul>
+
+                    <div class="mt-5 rounded-xl bg-slate-50 p-4 text-sm">
+                        @if ($hargaRentalMulai)
+                            <p class="text-slate-600">Tarif mulai (lepas kunci):
+                                <span class="font-[IBM_Plex_Mono] font-semibold text-blue-900">Rp {{ number_format($hargaRentalMulai, 0, ',', '.') }}</span> / hari
+                            </p>
+                        @endif
+                        @if ($hargaRentalSopirMulai)
+                            <p class="mt-1 text-slate-600">Tarif mulai (dengan sopir):
+                                <span class="font-[IBM_Plex_Mono] font-semibold text-blue-900">Rp {{ number_format($hargaRentalSopirMulai, 0, ',', '.') }}</span> / hari
+                            </p>
+                        @endif
+                        <p class="mt-2 text-xs text-slate-500">Tarif akhir dihitung sistem sesuai unit dan durasi yang dipilih.</p>
+                    </div>
+                </article>
+
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3F7D6C]/10 text-[#3F7D6C]">
+                            <i class="fas fa-route"></i>
+                        </span>
+                        <h3 class="font-[Barlow_Condensed] text-xl font-bold text-slate-900">Travel Antar Kota</h3>
+                    </div>
+
+                    <p class="mt-4 text-sm leading-relaxed text-slate-600">
+                        Layanan travel antar kota dengan jadwal dan kursi yang bisa Anda pilih sendiri saat memesan.
                     </p>
-                    <div class="grid grid-cols-2 gap-6">
-                        <div class="text-center">
-                            <div class="text-4xl font-bold text-white mb-2">4+</div>
-                            <div class="text-blue-100">User Roles</div>
-                        </div>
-                        <div class="text-center">
-                            <div class="text-4xl font-bold text-white mb-2">24/7</div>
-                            <div class="text-blue-100">Availability</div>
-                        </div>
-                        <div class="text-center">
-                            <div class="text-4xl font-bold text-white mb-2">100%</div>
-                            <div class="text-blue-100">Secure</div>
-                        </div>
-                        <div class="text-center">
-                            <div class="text-4xl font-bold text-white mb-2">Fast</div>
-                            <div class="text-blue-100">Booking</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-white rounded-2xl p-8">
-                    <h3 class="text-2xl font-bold text-gray-800 mb-6">Our Roles</h3>
-                    <div class="space-y-4">
-                        <div class="flex items-start space-x-4">
-                            <div class="bg-blue-100 p-3 rounded-lg">
-                                <i class="fas fa-user-shield text-blue-900"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-semibold text-gray-800">Admin</h4>
-                                <p class="text-gray-600 text-sm">Full system control and management</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-4">
-                            <div class="bg-blue-100 p-3 rounded-lg">
-                                <i class="fas fa-handshake text-blue-900"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-semibold text-gray-800">Mitra</h4>
-                                <p class="text-gray-600 text-sm">Partner management and services</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-4">
-                            <div class="bg-blue-100 p-3 rounded-lg">
-                                <i class="fas fa-car text-blue-900"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-semibold text-gray-800">Driver</h4>
-                                <p class="text-gray-600 text-sm">Trip management and scheduling</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-4">
-                            <div class="bg-blue-100 p-3 rounded-lg">
-                                <i class="fas fa-user text-blue-900"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-semibold text-gray-800">Customer</h4>
-                                <p class="text-gray-600 text-sm">Booking and travel management</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Contact Section -->
-    <section id="contact" class="py-20 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Contact Us</h2>
-                <p class="text-gray-600 max-w-2xl mx-auto">Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+                    @if ($ruteTravel->isNotEmpty())
+                        <ul class="mt-4 space-y-2 text-sm text-slate-600">
+                            @foreach ($ruteTravel as $rute)
+                                <li class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-2.5">
+                                    <span>
+                                        <i class="fas fa-arrow-right mr-2 text-[#3F7D6C]"></i>
+                                        {{ $rute->origin }} &ndash; {{ $rute->destination }}
+                                    </span>
+                                    <span class="font-[IBM_Plex_Mono] font-semibold text-blue-900">Rp {{ number_format($rute->price, 0, ',', '.') }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <p class="mt-3 text-xs text-slate-500">
+                            Kedua arah dilayani setiap hari, dengan jadwal pagi dan siang. Kursi otomatis
+                            berkurang setelah dipesan.
+                        </p>
+                    @else
+                        <p class="mt-4 text-sm text-slate-500">Rute travel belum tersedia.</p>
+                    @endif
+                </article>
             </div>
-            <div class="grid md:grid-cols-2 gap-12">
-                <div>
-                    <div class="space-y-6">
-                        <div class="flex items-start space-x-4">
-                            <div class="bg-blue-100 p-4 rounded-lg">
-                                <i class="fas fa-map-marker-alt text-blue-900 text-xl"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-semibold text-gray-800">Address</h4>
-                                <p class="text-gray-600">123 Travel Street, Jakarta, Indonesia</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-4">
-                            <div class="bg-blue-100 p-4 rounded-lg">
-                                <i class="fas fa-phone text-blue-900 text-xl"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-semibold text-gray-800">Phone</h4>
-                                <p class="text-gray-600">+62 812 3456 7890</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start space-x-4">
-                            <div class="bg-blue-100 p-4 rounded-lg">
-                                <i class="fas fa-envelope text-blue-900 text-xl"></i>
-                            </div>
-                            <div>
-                                <h4 class="font-semibold text-gray-800">Email</h4>
-                                <p class="text-gray-600">info@asrgo.test</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-blue-50 rounded-xl p-8">
-                    <form class="space-y-6">
-                        <div>
-                            <label class="block text-gray-700 font-medium mb-2">Name</label>
-                            <input type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900" placeholder="Your name">
-                        </div>
-                        <div>
-                            <label class="block text-gray-700 font-medium mb-2">Email</label>
-                            <input type="email" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900" placeholder="Your email">
-                        </div>
-                        <div>
-                            <label class="block text-gray-700 font-medium mb-2">Message</label>
-                            <textarea rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900" placeholder="Your message"></textarea>
-                        </div>
-                        <button type="submit" class="w-full bg-blue-900 text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition">
-                            Send Message
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Footer -->
-    <footer class="bg-gray-900 text-white py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-4 gap-8">
-                <div>
-                    <h3 class="text-2xl font-bold text-blue-300 mb-4">ASR GO</h3>
-                    <p class="text-gray-400">Your trusted travel partner for comfortable and reliable journeys.</p>
+        {{-- Contoh armada (foto & data asli) --}}
+        @if ($contohArmada->isNotEmpty())
+            <section id="armada" class="scroll-mt-24">
+                <div class="mb-4 flex items-end justify-between gap-4">
+                    <h2 class="font-[Barlow_Condensed] text-2xl font-bold text-slate-900">Sebagian armada kami</h2>
+                    <a href="{{ route('login') }}" class="text-sm font-semibold text-blue-900 hover:underline">Lihat semua armada</a>
                 </div>
-                <div>
-                    <h4 class="font-semibold mb-4">Quick Links</h4>
-                    <ul class="space-y-2 text-gray-400">
-                        <li><a href="#home" class="hover:text-blue-300 transition">Home</a></li>
-                        <li><a href="#features" class="hover:text-blue-300 transition">Features</a></li>
-                        <li><a href="#about" class="hover:text-blue-300 transition">About</a></li>
-                        <li><a href="#contact" class="hover:text-blue-300 transition">Contact</a></li>
-                    </ul>
+
+                <div class="grid gap-5 md:grid-cols-3">
+                    @foreach ($contohArmada as $unit)
+                        <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                            <img src="{{ $unit->foto_url }}" alt="{{ $unit->nama }} {{ $unit->plat_nomor }}" class="h-40 w-full object-cover">
+                            <div class="p-5">
+                                <p class="text-xs uppercase tracking-wide text-slate-500">{{ $unit->layanan === 'travel' ? 'Travel' : 'Rental' }}</p>
+                                <h3 class="mt-1 font-[Barlow_Condensed] text-lg font-bold text-slate-900">{{ $unit->nama }}</h3>
+                                <p class="mt-1 font-[IBM_Plex_Mono] text-sm text-slate-600">{{ $unit->plat_nomor }}</p>
+                                <ul class="mt-3 space-y-1 text-sm text-slate-600">
+                                    <li>Jenis: {{ $unit->jenis_label }}</li>
+                                    <li>Kapasitas: {{ $unit->kapasitas_penumpang }} penumpang</li>
+                                    @if ($unit->kota_operasi)
+                                        <li>Kota operasi: {{ $unit->kota_operasi }}</li>
+                                    @endif
+                                    @if ($unit->sopir)
+                                        <li>Sopir: {{ $unit->sopir->name }}</li>
+                                    @endif
+                                </ul>
+                            </div>
+                        </article>
+                    @endforeach
                 </div>
-                <div>
-                    <h4 class="font-semibold mb-4">Roles</h4>
-                    <ul class="space-y-2 text-gray-400">
-                        <li><a href="#" class="hover:text-blue-300 transition">Admin</a></li>
-                        <li><a href="#" class="hover:text-blue-300 transition">Mitra</a></li>
-                        <li><a href="#" class="hover:text-blue-300 transition">Driver</a></li>
-                        <li><a href="#" class="hover:text-blue-300 transition">Customer</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="font-semibold mb-4">Follow Us</h4>
-                    <div class="flex space-x-4">
-                        <a href="#" class="bg-blue-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-800 transition">
-                            <i class="fab fa-facebook-f"></i>
-                        </a>
-                        <a href="#" class="bg-blue-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-800 transition">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a href="#" class="bg-blue-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-800 transition">
-                            <i class="fab fa-instagram"></i>
-                        </a>
-                        <a href="#" class="bg-blue-900 w-10 h-10 rounded-full flex items-center justify-center hover:bg-blue-800 transition">
-                            <i class="fab fa-linkedin-in"></i>
-                        </a>
-                    </div>
-                </div>
+            </section>
+        @endif
+
+        {{-- Cara pesan --}}
+        <section id="cara-pesan" class="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <h2 class="font-[Barlow_Condensed] text-2xl font-bold text-slate-900">Cara memesan</h2>
+            <ol class="mt-6 grid gap-6 md:grid-cols-3">
+                <li>
+                    <span class="font-[IBM_Plex_Mono] text-sm font-semibold text-[#E8A33D]">LANGKAH 1</span>
+                    <h3 class="mt-2 font-semibold text-slate-900">Masuk atau daftar akun</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                        Buat akun dengan nama dan email Anda, lalu masuk ke dasbor pelanggan.
+                    </p>
+                </li>
+                <li>
+                    <span class="font-[IBM_Plex_Mono] text-sm font-semibold text-[#E8A33D]">LANGKAH 2</span>
+                    <h3 class="mt-2 font-semibold text-slate-900">Pilih layanan dan jadwal</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                        Tentukan rental (dengan sopir atau lepas kunci) atau travel beserta tanggal,
+                        durasi, dan jumlah penumpang. Sistem menampilkan unit yang benar-benar tersedia.
+                    </p>
+                </li>
+                <li>
+                    <span class="font-[IBM_Plex_Mono] text-sm font-semibold text-[#E8A33D]">LANGKAH 3</span>
+                    <h3 class="mt-2 font-semibold text-slate-900">Bayar dan terima tiket</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                        Bayar online melalui Midtrans atau tunai di kantor. Setelah lunas, tiket dan bukti
+                        pembayaran dapat dicetak dari halaman pemesanan.
+                    </p>
+                </li>
+            </ol>
+        </section>
+
+        {{-- Keunggulan (fakta sistem, bukan klaim iklan) --}}
+        <section id="keunggulan" class="scroll-mt-24">
+            <h2 class="mb-4 font-[Barlow_Condensed] text-2xl font-bold text-slate-900">Keunggulan sistem</h2>
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-900/5 text-blue-900"><i class="fas fa-users-gear"></i></span>
+                    <h3 class="mt-4 font-semibold text-slate-900">Empat peran terpisah</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                        Admin, mitra pemilik armada, sopir, dan pelanggan memiliki dasbor serta hak akses masing-masing.
+                    </p>
+                </article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3F7D6C]/10 text-[#3F7D6C]"><i class="fas fa-shield-halved"></i></span>
+                    <h3 class="mt-4 font-semibold text-slate-900">Pembayaran terlacak</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                        Online lewat Midtrans atau tunai yang dikonfirmasi admin. Setiap perubahan status tercatat di sistem.
+                    </p>
+                </article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E8A33D]/15 text-[#8a5b12]"><i class="fas fa-ticket"></i></span>
+                    <h3 class="mt-4 font-semibold text-slate-900">Tiket dan bukti pembayaran</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                        Tiket perjalanan dan bukti pembayaran bertanda sah dapat dicetak atau disimpan sebagai PDF.
+                    </p>
+                </article>
+                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-[#C1443C]/10 text-[#C1443C]"><i class="fas fa-star"></i></span>
+                    <h3 class="mt-4 font-semibold text-slate-900">Ulasan pelanggan</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                        Setelah perjalanan selesai, pelanggan dapat memberi penilaian yang tampil di dasbor admin.
+                    </p>
+                </article>
             </div>
-            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-                <p>&copy; 2026 ASR GO. All rights reserved.</p>
+        </section>
+
+        {{-- Ajakan masuk --}}
+        <section class="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+            <h2 class="font-[Barlow_Condensed] text-2xl font-bold text-slate-900">Siap memesan perjalanan Anda?</h2>
+            <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
+                Masuk ke akun untuk melihat ketersediaan unit pada tanggal yang Anda inginkan, atau daftar
+                dulu bila belum memiliki akun.
+            </p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <a href="{{ route('login') }}" class="rounded-lg bg-blue-900 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-950">Masuk untuk Memesan</a>
+                <a href="{{ route('register') }}" class="rounded-lg border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Daftar Akun Baru</a>
             </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-6 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
+            <p>
+                <span class="font-[Barlow_Condensed] text-base font-bold text-blue-900">ASR GO</span>
+                &mdash; CV. IzalhadjiTravel, Pulau Flores (Ende &amp; Mbay)
+            </p>
+            <p>&copy; {{ date('Y') }} CV. IzalhadjiTravel. Sistem Informasi Travel &amp; Rental Mobil.</p>
         </div>
     </footer>
-
-    <script>
-        // Category selection
-        let selectedCategory = 'rental';
-
-        function selectCategory(category) {
-            selectedCategory = category;
-
-            // Reset all buttons
-            document.querySelectorAll('.category-btn').forEach(btn => {
-                btn.style.backgroundColor = '#e5e7eb';
-                btn.classList.remove('text-white');
-                btn.classList.add('text-gray-700');
-                btn.classList.remove('hover:bg-gray-300');
-                btn.classList.add('hover:bg-gray-300');
-            });
-
-            // Highlight selected button
-            const selectedBtn = document.getElementById(`btn-${category}`);
-            selectedBtn.style.backgroundColor = '#1e3a8a';
-            selectedBtn.classList.remove('text-gray-700');
-            selectedBtn.classList.add('text-white');
-            selectedBtn.classList.remove('hover:bg-gray-300');
-
-            // Show/hide fields based on category
-            const durationField = document.getElementById('duration-field');
-            const travelOriginField = document.getElementById('travel-origin-field');
-            const travelDestinationField = document.getElementById('travel-destination-field');
-
-            if (category === 'rental') {
-                durationField.classList.remove('hidden');
-                travelOriginField.classList.add('hidden');
-                travelDestinationField.classList.add('hidden');
-            } else {
-                durationField.classList.add('hidden');
-                travelOriginField.classList.remove('hidden');
-                travelDestinationField.classList.remove('hidden');
-            }
-        }
-
-        // Search function
-        function searchService() {
-            const date = document.getElementById('date').value;
-            const time = document.getElementById('time').value;
-            const duration = document.getElementById('duration').value;
-            const travelOrigin = document.getElementById('travel-origin').value;
-            const travelDestination = document.getElementById('travel-destination').value;
-
-            if (!date) { alert('Silakan pilih tanggal'); return; }
-            if (!time) { alert('Silakan pilih jam jemput'); return; }
-            if (selectedCategory === 'rental' && !duration) { alert('Silakan pilih durasi sewa'); return; }
-            if (selectedCategory === 'travel' && (!travelOrigin || !travelDestination)) { alert('Silakan isi kota asal dan kota tujuan'); return; }
-
-            const searchData = {
-                category: selectedCategory, date, time,
-                duration: selectedCategory === 'rental' ? duration : null,
-                travelOrigin: selectedCategory === 'travel' ? travelOrigin : null,
-                travelDestination: selectedCategory === 'travel' ? travelDestination : null
-            };
-            console.log('Search Data:', searchData);
-            alert(`Pencarian ${selectedCategory.toUpperCase()} berhasil!\n\nTanggal: ${date}\nJam: ${time}\n${selectedCategory === 'rental' ? 'Durasi: ' + duration + ' jam' : ''}${selectedCategory === 'travel' ? 'Kota Asal: ' + travelOrigin + '\nKota Tujuan: ' + travelDestination : ''}\n\n(Dalam implementasi nyata, ini akan mengarahkan ke halaman hasil pencarian)`);
-        }
-
-        // Smooth scrolling for navigation links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-
-        // Set default date to today
-        document.addEventListener('DOMContentLoaded', function() {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('date').value = today;
-        });
-    </script>
 </body>
-
 </html>

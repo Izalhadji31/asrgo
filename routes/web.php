@@ -21,7 +21,27 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('landing');
+    // Halaman depan: hanya menampilkan data NYATA dari basis data (armada, rute, harga, ulasan).
+    // Ditulis ulang 5 Okt 2026 — sebelumnya halaman ini memakai template berbahasa Inggris dengan
+    // pencarian palsu dan data kontak karangan (alamat Jakarta, padahal usaha di Flores).
+    $armada = \App\Models\Vehicle::where('is_approved', true);
+    $travelRoutes = \App\Models\Route::where('service_type', 'travel')->orderBy('origin')->orderBy('destination')->get();
+
+    return view('landing', [
+        'jumlahArmada' => (clone $armada)->count(),
+        'jumlahUnitTersedia' => (clone $armada)->where('status', 'tersedia')->count(),
+        'jumlahSopir' => \App\Models\User::where('role', 'driver')->count(),
+        'hargaRentalMulai' => (clone $armada)->where('layanan', 'rental')->min('harga_sewa_tanpa_sopir_per_hari'),
+        'hargaRentalSopirMulai' => (clone $armada)->where('layanan', 'rental')->min('harga_sewa_dengan_sopir_per_hari'),
+        'ruteTravel' => $travelRoutes,
+        'hargaTravel' => $travelRoutes->min('price'),
+        'jumlahUlasan' => \App\Models\Review::count(),
+        'ratingRataRata' => \App\Models\Review::avg('rating') ? round((float) \App\Models\Review::avg('rating'), 1) : null,
+        'contohArmada' => collect()
+            ->concat((clone $armada)->where('layanan', 'rental')->with('sopir')->orderBy('id')->take(2)->get())
+            ->concat((clone $armada)->where('layanan', 'travel')->with('sopir')->orderBy('prioritas_travel')->orderBy('id')->take(1)->get())
+            ->values(),
+    ]);
 });
 
 Route::post('/payments/midtrans/notification', [PaymentController::class, 'notification'])
