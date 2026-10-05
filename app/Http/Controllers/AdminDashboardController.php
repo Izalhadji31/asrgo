@@ -83,6 +83,12 @@ class AdminDashboardController extends Controller
 
         $revenueShare = RevenueShare::whereNull('mitra_id')->latest()->first();
 
+        // Status webhook Midtrans (untuk badge di dashboard admin).
+        // Sengaja HANYA membaca konfigurasi (tanpa panggilan jaringan) supaya dashboard tetap cepat
+        // dan tidak menampilkan status palsu saat jaringan/DNS bermasalah. Keterjangkauan URL diuji
+        // oleh scripts/tunnel-asrgo.sh saat tunnel dinyalakan.
+        $webhookAktif = trim((string) config('services.midtrans.notification_url')) !== '';
+
         return view('admin.dashboard', compact(
             'bookingsToday',
             'availableUnits',
@@ -91,7 +97,8 @@ class AdminDashboardController extends Controller
             'monthlyRevenue',
             'recentBookings',
             'revenueShare',
-            'chartData'
+            'chartData',
+            'webhookAktif'
         ));
     }
 }

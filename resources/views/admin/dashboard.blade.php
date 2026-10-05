@@ -44,6 +44,23 @@ $stats = [
         @endforeach
     </section>
 
+    {{-- Status notifikasi Midtrans: hanya membaca konfigurasi, tanpa panggilan jaringan --}}
+    <section class="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+        <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold
+            {{ $webhookAktif ? 'bg-[#3F7D6C]/10 text-[#2f5f51]' : 'bg-[#E8A33D]/15 text-[#8a5b12]' }}">
+            <span class="h-2 w-2 rounded-full {{ $webhookAktif ? 'bg-[#3F7D6C]' : 'bg-[#E8A33D]' }}"></span>
+            Notifikasi Midtrans: {{ $webhookAktif ? 'AKTIF' : 'TIDAK AKTIF' }}
+        </span>
+        <p class="text-sm text-slate-500">
+            @if ($webhookAktif)
+                URL webhook terpasang &mdash; pembayaran online tersinkron otomatis tanpa refresh.
+            @else
+                URL webhook belum terpasang &mdash; pembayaran online perlu sinkron manual (refresh halaman booking).
+                Nyalakan tunnel sebelum demo: <code class="rounded bg-slate-100 px-1.5 py-0.5 font-[IBM_Plex_Mono] text-xs">bash scripts/tunnel-asrgo.sh cloudflared</code>
+            @endif
+        </p>
+    </section>
+
     <section class="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div class="mb-4">
