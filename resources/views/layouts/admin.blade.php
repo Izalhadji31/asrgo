@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/all.min.css') }}">
 
     <!-- Tailwind CSS -->
-    <script src="{{ asset('vendor/tailwind.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('vendor/app.css') }}">
 
     <!-- Alpine.js -->
     <script defer src="{{ asset('vendor/alpine.min.js') }}"></script>

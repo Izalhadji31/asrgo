@@ -12,7 +12,7 @@
         <link rel="stylesheet" href="{{ asset('fonts/figtree.css') }}">
 
         <!-- Tailwind CSS -->
-        <script src="{{ asset('vendor/tailwind.js') }}"></script>
+        <link rel="stylesheet" href="{{ asset('vendor/app.css') }}">
     </head>
     <body class="font-sans antialiased">
         <div class="min-h-screen bg-gray-100">
