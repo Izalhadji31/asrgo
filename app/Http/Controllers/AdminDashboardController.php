@@ -21,32 +21,40 @@ class AdminDashboardController extends Controller
             ->whereYear('created_at', now()->year)
             ->sum('total_harga');
 
-        $allBookings = Booking::select('id', 'created_at', 'status', 'service_type', 'total_harga')->get();
-
+        // Agregasi grafik dihitung oleh basis data (bukan menarik SELURUH baris booking ke memori)
+        // supaya dashboard tetap ringan saat jumlah pemesanan bertambah banyak — perbaikan 5 Okt 2026.
+        // Semantik tetap sama: dikelompokkan berdasarkan created_at, revenue hanya booking 'completed'.
+        // Catatan: sengaja tidak memakai DATE_FORMAT (khusus MySQL) karena suite tes memakai SQLite.
         $monthSeries = collect(range(5, 0))->map(fn ($i) => now()->copy()->subMonths($i));
+
+        // Dua query agregat kecil untuk donat layanan & status booking (menggantikan pemuatan semua baris).
+        $serviceCounts = Booking::selectRaw('service_type, COUNT(*) as jumlah')->groupBy('service_type')->pluck('jumlah', 'service_type');
+        $statusCounts = Booking::selectRaw('status, COUNT(*) as jumlah')->groupBy('status')->pluck('jumlah', 'status');
 
         $chartData = [
             'months' => $monthSeries->map(fn ($m) => $m->translatedFormat('M Y'))->values(),
             'bookingCounts' => $monthSeries->map(
-                fn ($m) => $allBookings->filter(fn ($b) => $b->created_at->isSameMonth($m))->count()
+                fn ($m) => Booking::whereBetween('created_at', [$m->copy()->startOfMonth(), $m->copy()->endOfMonth()])->count()
             )->values(),
             'revenues' => $monthSeries->map(
-                fn ($m) => $allBookings->filter(fn ($b) => $b->created_at->isSameMonth($m) && $b->status === 'completed')->sum('total_harga')
+                fn ($m) => (int) Booking::whereBetween('created_at', [$m->copy()->startOfMonth(), $m->copy()->endOfMonth()])
+                    ->where('status', 'completed')
+                    ->sum('total_harga')
             )->values(),
             'services' => [
                 'labels' => ['Rental', 'Travel'],
                 'data' => [
-                    $allBookings->where('service_type', 'rental')->count(),
-                    $allBookings->where('service_type', 'travel')->count(),
+                    (int) ($serviceCounts['rental'] ?? 0),
+                    (int) ($serviceCounts['travel'] ?? 0),
                 ],
             ],
             'status' => [
                 'labels' => ['Menunggu', 'Sopir Ditugaskan', 'Selesai', 'Dibatalkan'],
                 'data' => [
-                    $allBookings->where('status', 'pending')->count(),
-                    $allBookings->where('status', 'sopir_assigned')->count(),
-                    $allBookings->where('status', 'completed')->count(),
-                    $allBookings->where('status', 'cancelled')->count(),
+                    (int) ($statusCounts['pending'] ?? 0),
+                    (int) ($statusCounts['sopir_assigned'] ?? 0),
+                    (int) ($statusCounts['completed'] ?? 0),
+                    (int) ($statusCounts['cancelled'] ?? 0),
                 ],
             ],
         ];
