@@ -106,7 +106,7 @@
                                             </div>
                                             <div>
                                                 <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Password Baru (opsional)</label>
-                                                <input type="password" name="password" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" placeholder="Kosongkan bila tidak diubah">
+                                                <input type="password" name="password" minlength="8" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" placeholder="Minimal 8 karakter, kosongkan bila tidak diubah">
                                             </div>
                                             <button class="rounded-lg bg-blue-900 px-4 py-1.5 text-sm font-semibold text-white hover:bg-blue-800">Simpan</button>
                                         </form>
@@ -152,12 +152,12 @@
                     </div>
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
-                        <input type="password" name="password" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 transition focus:border-[#E8A33D] focus:outline-none focus:ring-2 focus:ring-[#E8A33D]/20" required>
+                        <input type="password" name="password" minlength="8" placeholder="Minimal 8 karakter" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 transition focus:border-[#E8A33D] focus:outline-none focus:ring-2 focus:ring-[#E8A33D]/20" required>
                         @error('password') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Konfirmasi Password</label>
-                        <input type="password" name="password_confirmation" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 transition focus:border-[#E8A33D] focus:outline-none focus:ring-2 focus:ring-[#E8A33D]/20" required>
+                        <input type="password" name="password_confirmation" minlength="8" placeholder="Ulangi password" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 transition focus:border-[#E8A33D] focus:outline-none focus:ring-2 focus:ring-[#E8A33D]/20" required>
                     </div>
                 </div>
                 <div class="mt-6 flex items-center gap-3">

@@ -48,7 +48,7 @@
             <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
                 <i class="fas fa-lock text-blue-900 mr-2"></i>{{ __('Password') }}
             </label>
-            <input id="password" type="password" name="password" required autocomplete="new-password"
+            <input id="password" type="password" name="password" required minlength="8" autocomplete="new-password"
                 class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition"
                 placeholder="{{ __('Minimal 8 karakter') }}">
             @error('password')
@@ -61,7 +61,7 @@
             <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
                 <i class="fas fa-lock text-blue-900 mr-2"></i>{{ __('Confirm Password') }}
             </label>
-            <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
+            <input id="password_confirmation" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password"
                 class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition"
                 placeholder="{{ __('Ulangi password') }}">
             @error('password_confirmation')

@@ -29,4 +29,19 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
     }
+
+    public function test_password_must_be_at_least_eight_characters(): void
+    {
+        $response = $this->from('/register')->post('/register', [
+            'name' => 'Test Pendek',
+            'email' => 'pendek@example.com',
+            'password' => '1234567',
+            'password_confirmation' => '1234567',
+            'terms' => true,
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'pendek@example.com']);
+    }
 }
