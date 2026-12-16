@@ -42,4 +42,55 @@ class DriverManagementController extends Controller
 
         return redirect()->route('admin.drivers.index')->with('success', 'Akun sopir berhasil dibuat.');
     }
+
+    public function update(Request $request, User $driver): RedirectResponse
+    {
+        if ($driver->role !== 'driver') {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'name'        => ['required', 'string', 'max:255'],
+            'email'       => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,' . $driver->id],
+            'sesi_travel' => ['required', 'in:pagi,siang,keduanya'],
+            'is_active'   => ['required', 'in:0,1'],
+            'password'    => ['nullable', 'confirmed', 'min:8'],
+        ]);
+
+        $data = [
+            'name'        => $validated['name'],
+            'email'       => $validated['email'],
+            'sesi_travel' => $validated['sesi_travel'],
+            'is_active'   => (bool) $validated['is_active'],
+        ];
+
+        if (! empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
+        }
+
+        $driver->update($data);
+
+        return redirect()->route('admin.drivers.index')->with('success', 'Data sopir ' . $driver->name . ' berhasil diperbarui.');
+    }
+
+    public function destroy(User $driver): RedirectResponse
+    {
+        if ($driver->role !== 'driver') {
+            abort(404);
+        }
+
+        $punyaRiwayat = \App\Models\Booking::where('sopir_id', $driver->id)->exists()
+            || \App\Models\TravelDeparture::where('driver_id', $driver->id)->exists();
+
+        if ($punyaRiwayat) {
+            $driver->update(['is_active' => false]);
+
+            return redirect()->route('admin.drivers.index')->with('success', 'Sopir ' . $driver->name . ' sudah punya riwayat tugas, jadi akunnya dinonaktifkan (tidak bisa login) alih-alih dihapus.');
+        }
+
+        $nama = $driver->name;
+        $driver->delete();
+
+        return redirect()->route('admin.drivers.index')->with('success', 'Sopir ' . $nama . ' berhasil dihapus.');
+    }
 }

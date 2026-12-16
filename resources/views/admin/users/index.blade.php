@@ -31,7 +31,6 @@
             <label for="role" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Role</label>
             <select id="role" name="role" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700">
                 <option value="">Semua Role</option>
-                <option value="admin" @selected($role === 'admin')>Admin</option>
                 <option value="customer" @selected($role === 'customer')>Customer</option>
                 <option value="mitra" @selected($role === 'mitra')>Mitra</option>
                 <option value="driver" @selected($role === 'driver')>Sopir</option>

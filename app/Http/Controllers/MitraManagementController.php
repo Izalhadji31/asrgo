@@ -42,4 +42,48 @@ class MitraManagementController extends Controller
 
         return redirect()->route('admin.mitras.index')->with('success', 'Akun mitra berhasil dibuat.');
     }
+
+    public function update(Request $request, User $mitra): RedirectResponse
+    {
+        if ($mitra->role !== 'mitra') {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,' . $mitra->id],
+            'password' => ['nullable', 'confirmed', 'min:8'],
+        ]);
+
+        $data = [
+            'name'  => $validated['name'],
+            'email' => $validated['email'],
+        ];
+
+        if (! empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
+        }
+
+        $mitra->update($data);
+
+        return redirect()->route('admin.mitras.index')->with('success', 'Akun mitra ' . $mitra->name . ' berhasil diperbarui.');
+    }
+
+    public function destroy(User $mitra): RedirectResponse
+    {
+        if ($mitra->role !== 'mitra') {
+            abort(404);
+        }
+
+        if ($mitra->vehicles()->exists()) {
+            return redirect()->route('admin.mitras.index')->withErrors([
+                'mitra' => 'Mitra ' . $mitra->name . ' masih memiliki unit kendaraan. Hapus atau pindahkan unitnya terlebih dahulu.',
+            ]);
+        }
+
+        $nama = $mitra->name;
+        $mitra->delete();
+
+        return redirect()->route('admin.mitras.index')->with('success', 'Akun mitra ' . $nama . ' berhasil dihapus.');
+    }
 }

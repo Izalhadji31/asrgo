@@ -19,9 +19,10 @@ class UserController extends Controller
 
         $search = trim((string) $request->query('q', ''));
         $role = $request->query('role');
-        $role = in_array($role, ['admin', 'customer', 'driver', 'mitra'], true) ? $role : null;
+        $role = in_array($role, ['customer', 'driver', 'mitra'], true) ? $role : null;
 
         $users = User::query()
+            ->where('role', '!=', 'admin')
             ->when($search !== '', fn ($query) => $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");

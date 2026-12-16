@@ -52,7 +52,7 @@ class VehicleController extends Controller
     public function store(StoreVehicleRequest $request)
     {
         $data = $request->only(['nama', 'plat_nomor', 'jenis', 'warna', 'kota_operasi', 'layanan', 'kapasitas_penumpang', 'prioritas_travel', 'status', 'harga_sewa_tanpa_sopir_per_hari', 'harga_sewa_dengan_sopir_per_hari']);
-        $data['kapasitas_penumpang'] ??= 4;
+        $data['kapasitas_penumpang'] ??= 7;
         $data['layanan'] ??= 'keduanya';
         $data['prioritas_travel'] ??= 0;
         $data['tarif_sopir_harian'] = $request->integer('tarif_sopir_harian', 150000);
@@ -77,13 +77,14 @@ class VehicleController extends Controller
 
     public function update(UpdateVehicleRequest $request, Vehicle $vehicle)
     {
+        $wasApproved = (bool) $vehicle->is_approved;
         $fields = ['nama', 'plat_nomor', 'jenis', 'warna', 'kota_operasi', 'layanan', 'kapasitas_penumpang', 'status', 'harga_sewa_tanpa_sopir_per_hari', 'harga_sewa_dengan_sopir_per_hari', 'tarif_sopir_harian'];
         if (Auth::user()->role === 'mitra') {
             $fields[] = 'prioritas_travel';
         }
 
         $data = $request->only($fields);
-        $data['kapasitas_penumpang'] ??= $vehicle->kapasitas_penumpang ?: 4;
+        $data['kapasitas_penumpang'] ??= $vehicle->kapasitas_penumpang ?: 7;
         $data['tarif_sopir_harian'] ??= $vehicle->tarif_sopir_harian ?: 150000;
         if (Auth::user()->role === 'mitra') {
             $data['prioritas_travel'] ??= $vehicle->prioritas_travel ?: 0;
@@ -98,12 +99,24 @@ class VehicleController extends Controller
 
         $vehicle->update($data);
 
+        if (Auth::user()->role === 'mitra' && $wasApproved) {
+            $vehicle->update(['is_approved' => false, 'is_delete_requested' => false]);
+
+            return redirect()->route('vehicles.index')->with('success', 'Perubahan unit disimpan dan menunggu persetujuan admin sebelum tampil kembali.');
+        }
+
         return redirect()->route('vehicles.index')->with('success', 'Unit kendaraan berhasil diperbarui.');
     }
 
     public function destroy(Vehicle $vehicle)
     {
         $this->authorize('delete', $vehicle);
+
+        if (Auth::user()->role === 'mitra' && $vehicle->is_approved) {
+            $vehicle->update(['is_approved' => false, 'is_delete_requested' => true]);
+
+            return redirect()->route('vehicles.index')->with('success', 'Permintaan hapus dikirim. Unit menunggu persetujuan admin sebelum dihapus.');
+        }
 
         if ($vehicle->foto) {
             Storage::disk('public')->delete($vehicle->foto);
@@ -118,7 +131,7 @@ class VehicleController extends Controller
     {
         $this->authorize('approve', $vehicle);
 
-        $vehicle->update(['is_approved' => true]);
+        $vehicle->update(['is_approved' => true, 'is_delete_requested' => false]);
 
         AuditLog::record('approve_vehicle', 'Menyetujui kendaraan '.$vehicle->nama, Vehicle::class, $vehicle->id);
 
@@ -148,6 +161,53 @@ class VehicleController extends Controller
         AuditLog::record('assign_driver_vehicle', 'Menugaskan sopir ke kendaraan '.$vehicle->nama, Vehicle::class, $vehicle->id);
 
         return back()->with('success', 'Sopir berhasil ditugaskan ke kendaraan.');
+    }
+
+    public function approveDelete(Vehicle $vehicle)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+
+        if (! $vehicle->is_delete_requested) {
+            return back()->with('info', 'Unit ini tidak sedang mengajukan penghapusan.');
+        }
+
+        $nama = $vehicle->nama . ' (' . $vehicle->plat_nomor . ')';
+        if ($vehicle->foto) {
+            Storage::disk('public')->delete($vehicle->foto);
+        }
+        $vehicle->delete();
+
+        AuditLog::record('approve_delete_vehicle', 'Menyetujui penghapusan kendaraan ' . $nama, Vehicle::class, $vehicle->id);
+
+        return back()->with('success', 'Unit ' . $nama . ' dihapus sesuai permintaan mitra.');
+    }
+
+    public function rejectDelete(Vehicle $vehicle)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+
+        $vehicle->update(['is_delete_requested' => false]);
+
+        return back()->with('success', 'Permintaan hapus unit ' . $vehicle->nama . ' ditolak. Unit tetap ada dan perlu disetujui ulang untuk tampil.');
+    }
+
+    public function updateCapacity(Request $request, Vehicle $vehicle)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'kapasitas_penumpang' => ['required', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $vehicle->update(['kapasitas_penumpang' => (int) $validated['kapasitas_penumpang']]);
+
+        return back()->with('success', 'Kapasitas unit ' . $vehicle->nama . ' menjadi ' . $vehicle->kapasitas_penumpang . ' kursi.');
     }
 
     public function reorder(Request $request)

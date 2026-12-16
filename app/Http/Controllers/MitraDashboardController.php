@@ -41,11 +41,19 @@ class MitraDashboardController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $sumMitra = (float) Payout::where('mitra_id', $mitraId)->sum('jumlah_mitra');
+        $sumPlatform = (float) Payout::where('mitra_id', $mitraId)->sum('jumlah_platform');
+        $sumTotal = $sumMitra + $sumPlatform;
+
         $stats = [
-            'total' => (float) Payout::where('mitra_id', $mitraId)->sum('jumlah_mitra'),
+            'total' => $sumMitra,
             'pending' => (float) Payout::where('mitra_id', $mitraId)->where('status_pencairan', 'pending')->sum('jumlah_mitra'),
             'paid' => (float) Payout::where('mitra_id', $mitraId)->where('status_pencairan', 'paid')->sum('jumlah_mitra'),
             'count' => Payout::where('mitra_id', $mitraId)->count(),
+            'sum_total' => $sumTotal,
+            'sum_platform' => $sumPlatform,
+            'persen_mitra' => $sumTotal > 0 ? round($sumMitra / $sumTotal * 100) : 80,
+            'persen_platform' => $sumTotal > 0 ? round($sumPlatform / $sumTotal * 100) : 20,
         ];
 
         $unitStats = Vehicle::where('mitra_id', $mitraId)

@@ -68,16 +68,59 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($drivers as $driver)
-                            <tr class="odd:bg-white even:bg-slate-50/50">
+                            <tr class="odd:bg-white even:bg-slate-50/50 align-top">
                                 <td class="px-5 py-4 font-medium text-slate-700">{{ $driver->name }}</td>
                                 <td class="px-5 py-4 text-slate-600">{{ $driver->email }}</td>
                                 <td class="px-5 py-4">
-                                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">Aktif</span>
+                                    <span class="rounded-full {{ $driver->is_active ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600' }} px-3 py-1 text-xs font-semibold">{{ $driver->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                                    <span class="ml-1 rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">Sesi: {{ ucfirst($driver->sesi_travel ?: 'keduanya') }}</span>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <details class="w-80">
+                                        <summary class="cursor-pointer text-sm font-semibold text-slate-700">Edit Sopir</summary>
+                                        <form action="{{ route('admin.drivers.update', $driver) }}" method="POST" class="mt-3 space-y-2">
+                                            @csrf
+                                            @method('PUT')
+                                            <div>
+                                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Nama</label>
+                                                <input type="text" name="name" value="{{ $driver->name }}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" required>
+                                            </div>
+                                            <div>
+                                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Email</label>
+                                                <input type="email" name="email" value="{{ $driver->email }}" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" required>
+                                            </div>
+                                            <div>
+                                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Jadwal Sesi Travel</label>
+                                                <select name="sesi_travel" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                                                    <option value="keduanya" @selected(($driver->sesi_travel ?: 'keduanya') === 'keduanya')>Pagi &amp; Siang</option>
+                                                    <option value="pagi" @selected($driver->sesi_travel === 'pagi')>Pagi saja</option>
+                                                    <option value="siang" @selected($driver->sesi_travel === 'siang')>Siang saja</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Status</label>
+                                                <select name="is_active" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                                                    <option value="1" @selected($driver->is_active)>Aktif</option>
+                                                    <option value="0" @selected(! $driver->is_active)>Nonaktif (tidak bisa login)</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Password Baru (opsional)</label>
+                                                <input type="password" name="password" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" placeholder="Kosongkan bila tidak diubah">
+                                            </div>
+                                            <button class="rounded-lg bg-blue-900 px-4 py-1.5 text-sm font-semibold text-white hover:bg-blue-800">Simpan</button>
+                                        </form>
+                                        <form action="{{ route('admin.drivers.destroy', $driver) }}" method="POST" class="mt-3" onsubmit="return confirm('Hapus sopir {{ $driver->name }}? Bila sudah punya riwayat tugas, akun akan dinonaktifkan.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button class="rounded-lg border border-red-200 px-4 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50">Hapus Sopir</button>
+                                        </form>
+                                    </details>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="px-5 py-8 text-center text-sm text-slate-500">Belum ada data sopir.</td>
+                                <td colspan="4" class="px-5 py-8 text-center text-sm text-slate-500">Belum ada data sopir.</td>
                             </tr>
                         @endforelse
                     </tbody>

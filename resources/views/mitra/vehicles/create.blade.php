@@ -25,7 +25,11 @@
 
                     <div>
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Jenis Kendaraan</label>
-                        <input type="text" name="jenis" value="{{ old('jenis') }}" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 transition focus:border-[#3F7D6C] focus:outline-none focus:ring-2 focus:ring-[#3F7D6C]/20" placeholder="Contoh: MPV, SUV, Sedan" required>
+                        <select name="jenis" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 transition focus:border-[#3F7D6C] focus:outline-none focus:ring-2 focus:ring-[#3F7D6C]/20" required>
+                            @foreach (['mpv' => 'MPV', 'mpv_premium' => 'MPV Premium', 'minibus' => 'Minibus', 'suv' => 'SUV', 'sedan' => 'Sedan', 'pickup' => 'Pickup'] as $val => $label)
+                                <option value="{{ $val }}" @selected(old('jenis', 'mpv') === $val)>{{ $label }}</option>
+                            @endforeach
+                        </select>
                         @error('jenis') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
 
@@ -50,15 +54,6 @@
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Kota Operasi (unit travel)</label>
                         <input type="text" name="kota_operasi" value="{{ old('kota_operasi') }}" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 transition focus:border-[#3F7D6C] focus:outline-none focus:ring-2 focus:ring-[#3F7D6C]/20" placeholder="Contoh: Ende atau Mbay">
                         @error('kota_operasi') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label class="mb-1.5 block text-sm font-medium text-slate-700">Kapasitas Penumpang</label>
-                        <div class="relative">
-                            <input type="number" name="kapasitas_penumpang" value="{{ old('kapasitas_penumpang', 4) }}" min="1" max="100" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-20 text-sm text-slate-800 transition focus:border-[#3F7D6C] focus:outline-none focus:ring-2 focus:ring-[#3F7D6C]/20" placeholder="Contoh: 7" required>
-                            <span class="absolute inset-y-0 right-4 flex items-center text-sm text-slate-500">seater</span>
-                        </div>
-                        @error('kapasitas_penumpang') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
 
                     <div>

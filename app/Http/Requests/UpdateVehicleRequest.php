@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateVehicleRequest extends FormRequest
 {
@@ -19,7 +20,7 @@ class UpdateVehicleRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:255'],
             'plat_nomor' => ['required', 'string', 'max:50'],
-            'jenis' => ['required', 'string', 'max:50'],
+            'jenis' => ['required', 'string', Rule::in(['mpv', 'mpv_premium', 'minibus', 'suv', 'sedan', 'pickup'])],
             'warna' => ['nullable', 'string', 'max:30'],
             'kota_operasi' => ['nullable', 'string', 'max:30'],
             'layanan' => ['nullable', 'in:rental,travel,keduanya'],

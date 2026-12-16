@@ -27,8 +27,8 @@
         </article>
         <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <p class="text-sm font-medium text-slate-500">Bagi Hasil</p>
-            <p class="mt-2 font-[IBM_Plex_Mono] text-2xl font-semibold text-slate-800">Mitra 80%</p>
-            <p class="mt-2 text-sm text-slate-500">Skema default platform 20% / mitra 80%</p>
+            <p class="mt-2 font-[IBM_Plex_Mono] text-2xl font-semibold text-slate-800">Mitra {{ $stats['persen_mitra'] }}% / Platform {{ $stats['persen_platform'] }}%</p>
+            <p class="mt-2 text-sm text-slate-500">Total nilai transaksi Rp {{ number_format($stats['sum_total'], 0, ',', '.') }} — mitra Rp {{ number_format($stats['total'], 0, ',', '.') }}, platform Rp {{ number_format($stats['sum_platform'], 0, ',', '.') }}</p>
         </article>
     </section>
 
@@ -85,7 +85,10 @@
                         <th class="px-5 py-3 font-medium">Tanggal</th>
                         <th class="px-5 py-3 font-medium">Booking</th>
                         <th class="px-5 py-3 font-medium">Unit</th>
-                        <th class="px-5 py-3 font-medium">Nominal Mitra</th>
+                        <th class="px-5 py-3 font-medium">Layanan</th>
+                        <th class="px-5 py-3 font-medium">Total Transaksi</th>
+                        <th class="px-5 py-3 font-medium">Mitra</th>
+                        <th class="px-5 py-3 font-medium">Platform</th>
                         <th class="px-5 py-3 font-medium">Status</th>
                     </tr>
                 </thead>
@@ -95,7 +98,21 @@
                             <td class="px-5 py-4 text-slate-600">{{ $payout->created_at?->translatedFormat('d M Y') }}</td>
                             <td class="px-5 py-4 font-[IBM_Plex_Mono] text-slate-700">#{{ $payout->booking_id }}</td>
                             <td class="px-5 py-4 text-slate-700">{{ $payout->booking?->vehicle?->nama ?? '-' }}</td>
-                            <td class="px-5 py-4 font-[IBM_Plex_Mono] text-slate-700">Rp {{ number_format($payout->jumlah_mitra, 0, ',', '.') }}</td>
+                            @php
+                                $totalTransaksi = (float) $payout->jumlah_mitra + (float) $payout->jumlah_platform;
+                                $persenMitra = $totalTransaksi > 0 ? round((float) $payout->jumlah_mitra / $totalTransaksi * 100) : 0;
+                                $persenPlatform = $totalTransaksi > 0 ? round((float) $payout->jumlah_platform / $totalTransaksi * 100) : 0;
+                            @endphp
+                            <td class="px-5 py-4 text-slate-600">{{ $payout->booking?->service_type === 'travel' ? 'Travel' : 'Rental' }}</td>
+                            <td class="px-5 py-4 font-[IBM_Plex_Mono] text-slate-700">Rp {{ number_format($totalTransaksi, 0, ',', '.') }}</td>
+                            <td class="px-5 py-4 font-[IBM_Plex_Mono] text-emerald-700">
+                                <span class="font-semibold">Rp {{ number_format($payout->jumlah_mitra, 0, ',', '.') }}</span>
+                                <span class="block text-xs text-slate-400">{{ $persenMitra }}% dari transaksi</span>
+                            </td>
+                            <td class="px-5 py-4 font-[IBM_Plex_Mono] text-slate-500">
+                                <span class="font-semibold">Rp {{ number_format($payout->jumlah_platform, 0, ',', '.') }}</span>
+                                <span class="block text-xs text-slate-400">{{ $persenPlatform }}% dari transaksi</span>
+                            </td>
                             <td class="px-5 py-4">
                                 @if ($payout->status_pencairan === 'paid')
                                     <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">Lunas</span>
@@ -106,7 +123,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-12 text-center text-sm text-slate-500">Belum ada payout untuk armada Anda.</td>
+                            <td colspan="8" class="px-5 py-12 text-center text-sm text-slate-500">Belum ada payout untuk armada Anda.</td>
                         </tr>
                     @endforelse
                 </tbody>

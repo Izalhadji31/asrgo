@@ -155,6 +155,8 @@
                                 <td class="px-5 py-4">
                                     @if ($vehicle->is_approved)
                                         <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">Disetujui</span>
+                                    @elseif ($vehicle->is_delete_requested)
+                                        <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">Menunggu hapus</span>
                                     @else
                                         <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">Menunggu</span>
                                     @endif

@@ -127,7 +127,14 @@
                                     </td>
                                     <td class="px-5 py-4 font-[IBM_Plex_Mono] text-slate-700">{{ $vehicle->plat_nomor }}</td>
                                     <td class="px-5 py-4 text-slate-600">{{ $vehicle->jenis_label }}</td>
-                                    <td class="px-5 py-4 text-slate-600">{{ $vehicle->kapasitas_penumpang }} orang</td>
+                                    <td class="px-5 py-4 text-slate-600">
+                                        <form action="{{ route('admin.vehicles.capacity', $vehicle) }}" method="POST" class="flex items-center gap-1">
+                                            @csrf
+                                            <input type="number" name="kapasitas_penumpang" value="{{ $vehicle->kapasitas_penumpang }}" min="1" max="20" class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-sm">
+                                            <span class="text-xs text-slate-400">kursi</span>
+                                            <button class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100">Simpan</button>
+                                        </form>
+                                    </td>
                                     <td class="px-5 py-4 text-slate-600">{{ $vehicle->prioritas_travel ?: 'Urutan daftar' }}</td>
                                     <td class="px-5 py-4">
                                         <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $status['class'] }}">{{ $status['label'] }}</span>
@@ -156,12 +163,23 @@
                                     <td class="px-5 py-4">
                                         @if ($vehicle->is_approved)
                                             <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">Disetujui</span>
+                                        @elseif ($vehicle->is_delete_requested)
+                                            <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">Minta dihapus</span>
                                         @else
                                             <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">Menunggu</span>
                                         @endif
                                     </td>
                                     <td class="px-5 py-4">
-                                        @if (!$vehicle->is_approved)
+                                        @if ($vehicle->is_delete_requested)
+                                            <form action="{{ route('admin.vehicles.delete-approve', $vehicle) }}" method="POST" class="inline" onsubmit="return confirm('Setujui penghapusan unit ini?')">
+                                                @csrf
+                                                <button class="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-red-700">Setujui Hapus</button>
+                                            </form>
+                                            <form action="{{ route('admin.vehicles.delete-reject', $vehicle) }}" method="POST" class="inline">
+                                                @csrf
+                                                <button class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100">Tolak</button>
+                                            </form>
+                                        @elseif (!$vehicle->is_approved)
                                             <form action="{{ route('admin.vehicles.approve', $vehicle) }}" method="POST" class="inline">
                                                 @csrf
                                                 <button class="rounded-lg bg-[#3F7D6C] px-3 py-2 text-sm font-medium text-white transition hover:opacity-90">Setujui</button>
