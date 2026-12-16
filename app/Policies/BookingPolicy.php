@@ -29,8 +29,12 @@ class BookingPolicy
 
     public function complete(User $user, Booking $booking): bool
     {
-        return $user->role === 'driver'
-            && $user->id === $booking->sopir_id;
+        if ($user->role === 'driver' && $user->id === $booking->sopir_id) {
+            return true;
+        }
+
+        // Rental lepas kunci (tanpa sopir) diselesaikan oleh admin.
+        return $user->role === 'admin' && ! $booking->sopir_id;
     }
 
     public function cancel(User $user, Booking $booking): bool

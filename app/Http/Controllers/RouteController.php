@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Route;
+use App\Models\Vehicle;
 use App\Models\RouteAssignment;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -21,8 +22,9 @@ class RouteController extends Controller
     public function create()
     {
         $mitras = User::where('role', 'mitra')->withCount('vehicles')->orderBy('name')->get();
+        $vehicles = Vehicle::whereIn('layanan', ['travel', 'keduanya'])->whereNotNull('sopir_id')->with('sopir')->orderBy('prioritas_travel')->get();
 
-        return view('admin.routes.create', compact('mitras'));
+        return view('admin.routes.create', compact('mitras', 'vehicles'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -34,6 +36,8 @@ class RouteController extends Controller
             'price'             => ['required', 'integer', 'min:0'],
             'mitra_id_pagi'   => ['nullable', Rule::exists('users', 'id')->where('role', 'mitra')],
             'mitra_id_siang'  => ['nullable', Rule::exists('users', 'id')->where('role', 'mitra')],
+            'vehicle_id_pagi'  => ['nullable', Rule::exists('vehicles', 'id')],
+            'vehicle_id_siang' => ['nullable', Rule::exists('vehicles', 'id')],
         ]);
 
         $route = Route::create([
@@ -43,8 +47,8 @@ class RouteController extends Controller
             'price'        => $validated['price'],
         ]);
 
-        $this->syncAssignments($route, 'pagi', $validated['mitra_id_pagi'] ?? null);
-        $this->syncAssignments($route, 'siang', $validated['mitra_id_siang'] ?? null);
+        $this->syncAssignments($route, 'pagi', $validated['mitra_id_pagi'] ?? null, $validated['vehicle_id_pagi'] ?? null);
+        $this->syncAssignments($route, 'siang', $validated['mitra_id_siang'] ?? null, $validated['vehicle_id_siang'] ?? null);
 
         return redirect()->route('admin.routes.index')->with('success', 'Rute berhasil ditambahkan.');
     }
@@ -53,8 +57,9 @@ class RouteController extends Controller
     {
         $route->load('assignments');
         $mitras = User::where('role', 'mitra')->withCount('vehicles')->orderBy('name')->get();
+        $vehicles = Vehicle::whereIn('layanan', ['travel', 'keduanya'])->whereNotNull('sopir_id')->with('sopir')->orderBy('prioritas_travel')->get();
 
-        return view('admin.routes.edit', compact('route', 'mitras'));
+        return view('admin.routes.edit', compact('route', 'mitras', 'vehicles'));
     }
 
     public function update(Request $request, Route $route): RedirectResponse
@@ -66,6 +71,8 @@ class RouteController extends Controller
             'price'             => ['required', 'integer', 'min:0'],
             'mitra_id_pagi'   => ['nullable', Rule::exists('users', 'id')->where('role', 'mitra')],
             'mitra_id_siang'  => ['nullable', Rule::exists('users', 'id')->where('role', 'mitra')],
+            'vehicle_id_pagi'  => ['nullable', Rule::exists('vehicles', 'id')],
+            'vehicle_id_siang' => ['nullable', Rule::exists('vehicles', 'id')],
         ]);
 
         $route->update([
@@ -75,8 +82,8 @@ class RouteController extends Controller
             'price'        => $validated['price'],
         ]);
 
-        $this->syncAssignments($route, 'pagi', $validated['mitra_id_pagi'] ?? null);
-        $this->syncAssignments($route, 'siang', $validated['mitra_id_siang'] ?? null);
+        $this->syncAssignments($route, 'pagi', $validated['mitra_id_pagi'] ?? null, $validated['vehicle_id_pagi'] ?? null);
+        $this->syncAssignments($route, 'siang', $validated['mitra_id_siang'] ?? null, $validated['vehicle_id_siang'] ?? null);
 
         return redirect()->route('admin.routes.index')->with('success', 'Rute berhasil diperbarui.');
     }
@@ -88,19 +95,30 @@ class RouteController extends Controller
         return redirect()->route('admin.routes.index')->with('success', 'Rute berhasil dihapus.');
     }
 
-    private function syncAssignments(Route $route, string $session, ?int $mitraId): void
+    private function syncAssignments(Route $route, string $session, ?int $mitraId, ?int $vehicleId = null): void
     {
-        RouteAssignment::where('route_id', $route->id)
+        $assignment = RouteAssignment::where('route_id', $route->id)
             ->where('session', $session)
-            ->delete();
+            ->first();
 
-        if ($mitraId) {
-            RouteAssignment::create([
-                'route_id' => $route->id,
-                'session' => $session,
-                'mitra_id' => $mitraId,
-                'priority' => 1,
-            ]);
+        if (! $mitraId) {
+            if ($assignment) {
+                $assignment->delete();
+            }
+
+            return;
+        }
+
+        $data = [
+            'mitra_id'   => $mitraId,
+            'vehicle_id' => $vehicleId,
+            'priority'   => $assignment->priority ?? 1,
+        ];
+
+        if ($assignment) {
+            $assignment->update($data);
+        } else {
+            RouteAssignment::create($data + ['route_id' => $route->id, 'session' => $session]);
         }
     }
 }

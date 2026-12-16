@@ -49,6 +49,17 @@
                             </select>
                             @error('mitra_id_pagi') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
+                        <div class="mt-4">
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700">Kendaraan &amp; Sopir Sesi Pagi</label>
+                            <p class="mb-2 text-xs text-slate-500">Opsional. Bila dipilih, hanya kendaraan ini (beserta sopirnya) yang melayani sesi tersebut. Kosongkan untuk memakai antrean semua unit mitra.</p>
+                            <select name="vehicle_id_pagi" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 transition focus:border-[#E8A33D] focus:outline-none focus:ring-2 focus:ring-[#E8A33D]/20">
+                                <option value="">— Antrean semua unit mitra —</option>
+                                @foreach ($vehicles as $v)
+                                    <option value="{{ $v->id }}" @selected(old('vehicle_id_pagi') == $v->id)>{{ $v->nama }} {{ $v->plat_nomor }} — {{ $v->sopir?->name ?? 'tanpa sopir' }}</option>
+                                @endforeach
+                            </select>
+                            @error('vehicle_id_pagi') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
                     {{-- Sesi Siang --}}
@@ -64,6 +75,17 @@
                                 @endforeach
                             </select>
                             @error('mitra_id_siang') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="mt-4">
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700">Kendaraan &amp; Sopir Sesi Siang</label>
+                            <p class="mb-2 text-xs text-slate-500">Opsional. Bila dipilih, hanya kendaraan ini (beserta sopirnya) yang melayani sesi tersebut. Kosongkan untuk memakai antrean semua unit mitra.</p>
+                            <select name="vehicle_id_siang" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 transition focus:border-[#E8A33D] focus:outline-none focus:ring-2 focus:ring-[#E8A33D]/20">
+                                <option value="">— Antrean semua unit mitra —</option>
+                                @foreach ($vehicles as $v)
+                                    <option value="{{ $v->id }}" @selected(old('vehicle_id_siang') == $v->id)>{{ $v->nama }} {{ $v->plat_nomor }} — {{ $v->sopir?->name ?? 'tanpa sopir' }}</option>
+                                @endforeach
+                            </select>
+                            @error('vehicle_id_siang') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
                 </div>

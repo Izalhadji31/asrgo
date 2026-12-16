@@ -31,16 +31,30 @@ class DriverDashboardController extends Controller
             ->whereMonth('tanggal_selesai', now()->month)
             ->count();
 
-        $departureAssignments = RouteAssignment::with(['route', 'mitra.vehicles' => function ($query) {
-            $query->where('sopir_id', Auth::id())->where('is_approved', true);
+        $driver = Auth::user();
+        $driverVehicles = Vehicle::where('sopir_id', $driver->id)->where('is_approved', true)->get();
+        $driverSesi = $driver->sesi_travel ?: 'keduanya';
+
+        $departureAssignments = RouteAssignment::with(['route', 'mitra.vehicles' => function ($query) use ($driver) {
+            $query->where('sopir_id', $driver->id)->where('is_approved', true);
         }, 'departures' => function ($query) {
             $query->whereDate('departure_date', today());
         }])
-            ->whereHas('mitra.vehicles', fn ($query) => $query->where('sopir_id', Auth::id())->where('is_approved', true))
             ->whereHas('route', fn ($query) => $query->where('service_type', 'travel'))
             ->orderBy('priority')
             ->orderBy('id')
-            ->get();
+            ->get()
+            ->filter(function ($assignment) use ($driverVehicles, $driverSesi) {
+                // Penugasan yang sudah menetapkan kendaraan: hanya untuk sopir unit tersebut.
+                if ($assignment->vehicle_id) {
+                    return $driverVehicles->contains('id', $assignment->vehicle_id);
+                }
+
+                // Belum ditetapkan: ikut jadwal sesi sopir (pagi / siang / keduanya).
+                return in_array($driverSesi, [$assignment->session, 'keduanya'], true)
+                    && $driverVehicles->where('mitra_id', $assignment->mitra_id)->isNotEmpty();
+            })
+            ->values();
 
         $passengerCounts = $todayTasks
             ->filter(fn ($booking) => $booking->service_type === 'travel' && !in_array($booking->status, ['cancelled', 'completed'], true))

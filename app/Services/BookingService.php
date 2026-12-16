@@ -42,11 +42,15 @@ class BookingService
         return $total;
     }
 
-    public function hasVehicleConflict(int $vehicleId, string $tanggalMulai, string $tanggalSelesai, ?int $excludeBookingId = null): bool
+    public function hasVehicleConflict(int $vehicleId, string $tanggalMulai, string $tanggalSelesai, ?int $excludeBookingId = null, ?string $session = null): bool
     {
         $hasBookingConflict = Booking::where('vehicle_id', $vehicleId)
             ->whereNotIn('status', ['cancelled', 'completed'])
             ->when($excludeBookingId, fn ($q) => $q->where('id', '!=', $excludeBookingId))
+            ->when($session !== null, fn ($q) => $q->where(fn ($sub) => $sub
+                ->where('service_type', '!=', 'travel')
+                ->orWhereNull('session')
+                ->orWhere('session', $session)))
             ->where(function ($query) use ($tanggalMulai, $tanggalSelesai) {
                 $query->whereDate('tanggal_mulai', '>=', $tanggalMulai)
                     ->whereDate('tanggal_mulai', '<=', $tanggalSelesai)
@@ -68,14 +72,19 @@ class BookingService
         return TravelDeparture::where('vehicle_id', $vehicleId)
             ->whereDate('departure_date', '>=', $tanggalMulai)
             ->whereDate('departure_date', '<=', $tanggalSelesai)
+            ->when($session !== null, fn ($q) => $q->where('session', $session))
             ->exists();
     }
 
-    public function hasDriverConflict(int $driverId, string $tanggalMulai, string $tanggalSelesai, ?int $excludeBookingId = null): bool
+    public function hasDriverConflict(int $driverId, string $tanggalMulai, string $tanggalSelesai, ?int $excludeBookingId = null, ?string $session = null): bool
     {
         return Booking::where('sopir_id', $driverId)
             ->whereNotIn('status', ['cancelled', 'completed'])
             ->when($excludeBookingId, fn ($q) => $q->where('id', '!=', $excludeBookingId))
+            ->when($session !== null, fn ($q) => $q->where(fn ($sub) => $sub
+                ->where('service_type', '!=', 'travel')
+                ->orWhereNull('session')
+                ->orWhere('session', $session)))
             ->where(function ($query) use ($tanggalMulai, $tanggalSelesai) {
                 $query->whereBetween('tanggal_mulai', [$tanggalMulai, $tanggalSelesai])
                     ->orWhereBetween('tanggal_selesai', [$tanggalMulai, $tanggalSelesai])
@@ -232,60 +241,80 @@ class BookingService
 
     private function findTravelVehicle(int $routeId, string $session, string $departureDate, int $passengerCount): array
     {
-        $assignment = RouteAssignment::where('route_id', $routeId)
+        $assignments = RouteAssignment::where('route_id', $routeId)
             ->where('session', $session)
             ->with(['mitra', 'vehicle'])
             ->lockForUpdate()
-            ->first();
+            ->orderBy('priority')
+            ->orderBy('id')
+            ->get();
 
-        $mitraId = $assignment?->mitra_id ?: $assignment?->vehicle?->mitra_id;
-        if (!$assignment || !$mitraId) {
+        if ($assignments->isEmpty()) {
             throw ValidationException::withMessages([
                 'session' => 'Mitra belum ditentukan untuk sesi travel ini.',
             ]);
         }
 
-        $vehicles = Vehicle::where('mitra_id', $mitraId)
-            ->where('is_approved', true)
-            ->where('status', 'tersedia')
-            ->whereIn('layanan', ['travel', 'keduanya'])
-            ->whereNotNull('sopir_id')
-            ->with('sopir')
-            ->orderByRaw('CASE WHEN prioritas_travel > 0 THEN 0 ELSE 1 END')
-            ->orderBy('prioritas_travel')
-            ->orderBy('created_at')
-            ->orderBy('id')
-            ->get();
-
-        foreach ($vehicles as $vehicle) {
-            if (TravelDeparture::where('route_assignment_id', $assignment->id)
-                ->where('vehicle_id', $vehicle->id)
-                ->whereDate('departure_date', $departureDate)
-                ->exists()) {
+        foreach ($assignments as $assignment) {
+            $mitraId = $assignment->mitra_id ?: $assignment->vehicle?->mitra_id;
+            if (! $mitraId) {
                 continue;
             }
 
-            $hasRentalConflict = Booking::where('vehicle_id', $vehicle->id)
-                ->where('service_type', '!=', 'travel')
-                ->whereNotIn('status', ['cancelled', 'completed'])
-                ->whereDate('tanggal_mulai', '<=', $departureDate)
-                ->whereDate('tanggal_selesai', '>=', $departureDate)
-                ->exists();
+            $vehicles = Vehicle::where('mitra_id', $mitraId)
+                ->where('is_approved', true)
+                ->where('status', 'tersedia')
+                ->whereIn('layanan', ['travel', 'keduanya'])
+                ->whereNotNull('sopir_id')
+                ->with('sopir')
+                ->orderByRaw('CASE WHEN prioritas_travel > 0 THEN 0 ELSE 1 END')
+                ->orderBy('prioritas_travel')
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->get();
 
-            if ($hasRentalConflict) {
-                continue;
+            // Bila penugasan sudah menetapkan kendaraan/sopir, pakai unit itu saja.
+            // Bila belum, saring berdasarkan jadwal sesi sopir (pagi / siang / keduanya).
+            if ($assignment->vehicle_id) {
+                $vehicles = $vehicles->where('id', $assignment->vehicle_id)->values();
+            } else {
+                $vehicles = $vehicles->filter(function ($vehicle) use ($session) {
+                    $sesi = $vehicle->sopir?->sesi_travel ?: 'keduanya';
+
+                    return in_array($sesi, [$session, 'keduanya'], true);
+                })->values();
             }
 
-            $passengers = Booking::where('route_id', $routeId)
-                ->where('session', $session)
-                ->where('service_type', 'travel')
-                ->where('vehicle_id', $vehicle->id)
-                ->whereDate('tanggal_mulai', $departureDate)
-                ->whereNotIn('status', ['cancelled', 'completed'])
-                ->sum('jumlah_penumpang');
+            foreach ($vehicles as $vehicle) {
+                if (TravelDeparture::where('route_assignment_id', $assignment->id)
+                    ->where('vehicle_id', $vehicle->id)
+                    ->whereDate('departure_date', $departureDate)
+                    ->exists()) {
+                    continue;
+                }
 
-            if ($passengers + $passengerCount <= $vehicle->kapasitas_penumpang) {
-                return [$assignment, $vehicle];
+                $hasRentalConflict = Booking::where('vehicle_id', $vehicle->id)
+                    ->where('service_type', '!=', 'travel')
+                    ->whereNotIn('status', ['cancelled', 'completed'])
+                    ->whereDate('tanggal_mulai', '<=', $departureDate)
+                    ->whereDate('tanggal_selesai', '>=', $departureDate)
+                    ->exists();
+
+                if ($hasRentalConflict) {
+                    continue;
+                }
+
+                $passengers = Booking::where('route_id', $routeId)
+                    ->where('session', $session)
+                    ->where('service_type', 'travel')
+                    ->where('vehicle_id', $vehicle->id)
+                    ->whereDate('tanggal_mulai', $departureDate)
+                    ->whereNotIn('status', ['cancelled', 'completed'])
+                    ->sum('jumlah_penumpang');
+
+                if ($passengers + $passengerCount <= min((int) $vehicle->kapasitas_penumpang, 7)) {
+                    return [$assignment, $vehicle];
+                }
             }
         }
 

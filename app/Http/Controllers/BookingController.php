@@ -31,15 +31,38 @@ class BookingController extends Controller
         private readonly NotificationService $notificationService,
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
         $bookings = Booking::with(['vehicle', 'pelanggan', 'sopir', 'review', 'passengers'])->latest();
 
         if (Auth::user()->role === 'customer') {
-            $bookings = $bookings->where('pelanggan_id', Auth::id());
+            $baseQuery = Booking::where('pelanggan_id', Auth::id());
+
+            $status = $request->query('status');
+            $status = in_array($status, ['active', 'completed', 'cancelled'], true) ? $status : null;
+
+            $payment = $request->query('payment');
+            $payment = in_array($payment, ['paid', 'unpaid'], true) ? $payment : null;
+
+            $filtered = $baseQuery->clone()
+                ->with(['vehicle', 'pelanggan', 'sopir', 'review', 'passengers'])
+                ->latest()
+                ->when($status === 'active', fn ($q) => $q->whereIn('status', ['pending', 'sopir_assigned']))
+                ->when($status === 'completed', fn ($q) => $q->where('status', 'completed'))
+                ->when($status === 'cancelled', fn ($q) => $q->where('status', 'cancelled'))
+                ->when($payment === 'paid', fn ($q) => $q->where('payment_status', 'paid'))
+                ->when($payment === 'unpaid', fn ($q) => $q->where('payment_status', '!=', 'paid'))
+                ->paginate(15)
+                ->withQueryString();
 
             return view('customer.bookings.index', [
-                'bookings' => $bookings->paginate(15)->withQueryString(),
+                'bookings' => $filtered,
+                'filterStatus' => $status,
+                'filterPayment' => $payment,
+                'countAll' => (clone $baseQuery)->count(),
+                'countActive' => (clone $baseQuery)->whereIn('status', ['pending', 'sopir_assigned'])->count(),
+                'countCompleted' => (clone $baseQuery)->where('status', 'completed')->count(),
+                'countCancelled' => (clone $baseQuery)->where('status', 'cancelled')->count(),
             ]);
         }
 
@@ -274,6 +297,9 @@ class BookingController extends Controller
             return $r->assignments->flatMap(function ($a) use ($r) {
                 $vehicles = $a->mitra?->vehicles
                     ->where('is_approved', true)
+                    ->whereIn('layanan', ['travel', 'keduanya'])
+                    ->when($a->vehicle_id, fn ($c) => $c->where('id', $a->vehicle_id))
+                    ->when(! $a->vehicle_id, fn ($c) => $c->filter(fn ($vehicle) => in_array($vehicle->sopir?->sesi_travel ?: 'keduanya', [$a->session, 'keduanya'], true)))
                     ->sortBy(fn ($vehicle) => [
                         $vehicle->prioritas_travel > 0 ? 0 : 1,
                         $vehicle->prioritas_travel ?: PHP_INT_MAX,
@@ -371,7 +397,7 @@ class BookingController extends Controller
             durationDays: $duration,
             passengerCount: (int) ($request->jumlah_penumpang ?: 1),
             passengers: $request->input('passengers', []),
-            contactHp: $request->contact_hp,
+            contactHp: $request->contact_hp ?: ($request->service_type === 'travel' ? ($request->input('passengers.0.no_hp') ?? null) : null),
         );
 
         return redirect()->route('payments.show', $booking)->with('success', 'Booking berhasil dibuat. Selesaikan pembayaran untuk melanjutkan.');
@@ -381,7 +407,7 @@ class BookingController extends Controller
     {
         $this->authorize('assign', $booking);
 
-        if ($this->bookingService->hasDriverConflict($request->sopir_id, $booking->tanggal_mulai, $booking->tanggal_selesai, $booking->id)) {
+        if ($this->bookingService->hasDriverConflict($request->sopir_id, $booking->tanggal_mulai, $booking->tanggal_selesai, $booking->id, $booking->session)) {
             return back()->withErrors(['sopir_id' => 'Sopir ini sedang bertugas pada rentang tanggal booking tersebut.'])->withInput();
         }
 
@@ -412,7 +438,7 @@ class BookingController extends Controller
 
         $vehicle = Vehicle::findOrFail($validated['vehicle_id']);
 
-        if ($this->bookingService->hasVehicleConflict($vehicle->id, $booking->tanggal_mulai, $booking->tanggal_selesai, $booking->id)) {
+        if ($this->bookingService->hasVehicleConflict($vehicle->id, $booking->tanggal_mulai, $booking->tanggal_selesai, $booking->id, $booking->session)) {
             return back()->withErrors(['vehicle_id' => 'Unit ini sudah memiliki booking pada tanggal tersebut.'])->withInput();
         }
 
@@ -794,7 +820,7 @@ class BookingController extends Controller
         }
 
         if ($booking->sopir_id
-            && $this->bookingService->hasDriverConflict($booking->sopir_id, $validated['tanggal_mulai'], $validated['tanggal_selesai'], $booking->id)) {
+            && $this->bookingService->hasDriverConflict($booking->sopir_id, $validated['tanggal_mulai'], $validated['tanggal_selesai'], $booking->id, $booking->session)) {
             return back()->withErrors(['tanggal_mulai' => 'Sopir ini sedang bertugas pada rentang tanggal baru tersebut.'])->withInput();
         }
 

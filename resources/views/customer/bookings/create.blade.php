@@ -413,10 +413,10 @@
                     </div>
 
                      {{-- Contact HP --}}
-                    <div x-show="serviceType === 'rental' || (serviceType === 'travel' && selectedRouteId)">
+                    <div x-show="serviceType === 'rental'">
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">No. HP Kontak</label>
                         <input type="text" name="contact_hp" value="{{ old('contact_hp') }}" placeholder="Nomor HP yang bisa dihubungi sopir" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-800 transition focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20" x-bind:required="serviceType === 'rental'">
-                        <p class="mt-1 text-xs text-slate-500">Untuk koordinasi sopir. Travel otomatis pakai HP penumpang pertama bila kosong.</p>
+                        <p class="mt-1 text-xs text-slate-500">Untuk koordinasi sopir. Khusus travel, kontak memakai nomor HP penumpang pertama.</p>
                         @error('contact_hp') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>
 
@@ -424,7 +424,7 @@
                      <div x-show="serviceType === 'travel' && selectedRouteId">
                          <label class="mb-1.5 block text-sm font-medium text-slate-700">Jumlah Penumpang</label>
                          <div class="relative">
-                              <input type="number" name="jumlah_penumpang" x-model.number="passengerCount" @input="updatePassengerCount($event.target.value)" min="1" max="100" x-bind:disabled="serviceType !== 'travel'" x-bind:required="serviceType === 'travel'" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-20 text-sm text-slate-800 transition focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20">
+                              <input type="number" name="jumlah_penumpang" x-model.number="passengerCount" @input="updatePassengerCount($event.target.value)" min="1" max="7" x-bind:disabled="serviceType !== 'travel'" x-bind:required="serviceType === 'travel'" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 pr-20 text-sm text-slate-800 transition focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20">
                              <span class="absolute inset-y-0 right-4 flex items-center text-sm text-slate-500">orang</span>
                          </div>
                          <p class="mt-1 text-xs text-slate-500">Kendaraan akan dipilih otomatis sesuai kapasitas dan antrean armada.</p>
