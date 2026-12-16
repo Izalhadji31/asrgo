@@ -85,8 +85,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/vehicles', [VehicleController::class, 'index'])->name('admin.vehicles.index');
     Route::post('/vehicles/{vehicle}/approve', [VehicleController::class, 'approve'])->name('admin.vehicles.approve');
     Route::post('/vehicles/{vehicle}/assign-driver', [VehicleController::class, 'assignDriver'])->name('admin.vehicles.assign-driver');
+    Route::post('/vehicles/{vehicle}/capacity', [VehicleController::class, 'updateCapacity'])->name('admin.vehicles.capacity');
+    Route::post('/vehicles/{vehicle}/delete-approve', [VehicleController::class, 'approveDelete'])->name('admin.vehicles.delete-approve');
+    Route::post('/vehicles/{vehicle}/delete-reject', [VehicleController::class, 'rejectDelete'])->name('admin.vehicles.delete-reject');
     Route::get('/drivers', [DriverManagementController::class, 'index'])->name('admin.drivers.index');
     Route::post('/drivers', [DriverManagementController::class, 'store'])->name('admin.drivers.store');
+    Route::put('/drivers/{driver}', [DriverManagementController::class, 'update'])->name('admin.drivers.update');
+    Route::delete('/drivers/{driver}', [DriverManagementController::class, 'destroy'])->name('admin.drivers.destroy');
     Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');
     Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('admin.users.reset-password');
     Route::post('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('admin.users.toggle-active');
@@ -108,6 +113,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/driver-reports/{report}/resolve', [BookingController::class, 'resolveDriverReport'])->name('admin.driver-reports.resolve');
     Route::get('/mitras', [MitraManagementController::class, 'index'])->name('admin.mitras.index');
     Route::post('/mitras', [MitraManagementController::class, 'store'])->name('admin.mitras.store');
+    Route::put('/mitras/{mitra}', [MitraManagementController::class, 'update'])->name('admin.mitras.update');
+    Route::delete('/mitras/{mitra}', [MitraManagementController::class, 'destroy'])->name('admin.mitras.destroy');
     Route::get('/revenue-shares', [RevenueShareController::class, 'index'])->name('admin.revenue-shares.index');
     Route::post('/revenue-shares', [RevenueShareController::class, 'store'])->name('admin.revenue-shares.store');
     Route::get('/revenue-shares/{revenueShare}/edit', [RevenueShareController::class, 'edit'])->name('admin.revenue-shares.edit');
@@ -152,6 +159,7 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->group(function
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::get('/bookings/{booking}/payment', [PaymentController::class, 'show'])->name('payments.show');
     Route::get('/bookings/{booking}/payment/status', [PaymentController::class, 'status'])->name('payments.status');
+    Route::post('/bookings/{booking}/payment/reset', [PaymentController::class, 'resetMethod'])->name('payments.reset');
     Route::post('/bookings/{booking}/refund-request', [BookingController::class, 'requestRefund'])->name('bookings.refund.request');
     Route::post('/bookings/{booking}/review', [ReviewController::class, 'store'])->name('bookings.review');
     Route::get('/bookings/{booking}/invoice', [BookingController::class, 'invoice'])->name('bookings.invoice');

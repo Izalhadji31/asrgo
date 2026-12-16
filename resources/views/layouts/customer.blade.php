@@ -20,7 +20,7 @@
 
 <body class="min-h-screen bg-[#F5F4F0] text-slate-800 antialiased">
     <div class="min-h-screen lg:flex">
-        <aside class="w-full bg-blue-900 text-slate-100 lg:w-72">
+        <aside class="w-full bg-blue-900 text-slate-100 lg:w-72 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
             <div class="flex items-center justify-between border-b border-white/10 px-6 py-6">
                 <div>
                     <p class="font-[Barlow_Condensed] text-2xl font-semibold tracking-wide">ASR GO</p>
@@ -51,7 +51,7 @@
         </aside>
 
         <div class="flex-1">
-            <header class="relative border-b border-slate-200 bg-white/80 backdrop-blur">
+            <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/80 backdrop-blur">
                 <div class="flex flex-col gap-3 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
                     <div>
                         <p class="font-[Barlow_Condensed] text-2xl font-semibold text-slate-900">Panel Pelanggan</p>

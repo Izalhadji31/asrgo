@@ -58,15 +58,4 @@
             <i class="fas fa-sign-in-alt mr-2"></i>{{ __('Log in') }}
         </button>
     </form>
-
-    <!-- Demo Credentials Info -->
-    <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-        <p class="text-sm font-medium text-blue-900 mb-2"><i class="fas fa-info-circle mr-1"></i> {{ __('Akun Demo') }}:</p>
-        <div class="text-xs text-blue-800 space-y-1">
-            <p><strong>Admin:</strong> admin@asrgo.test / password</p>
-            <p><strong>Customer:</strong> customer@asrgo.test / password</p>
-            <p><strong>Mitra:</strong> mitra@asrgo.test / password</p>
-            <p><strong>Driver:</strong> driver@asrgo.test / password</p>
-        </div>
-    </div>
 </x-guest-layout>

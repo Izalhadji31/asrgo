@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Booking;
 use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
@@ -138,6 +139,33 @@ class PaymentController extends Controller
         }
 
         return response()->json(['message' => 'Notification processed.']);
+    }
+
+    public function resetMethod(Booking $booking): RedirectResponse
+    {
+        $this->ensureCustomerOwnsBooking($booking);
+
+        if (in_array($booking->status, [Booking::STATUS_COMPLETED, Booking::STATUS_CANCELLED], true)) {
+            return redirect()->route('bookings.index')->with('info', 'Booking ini sudah tidak dapat diubah metode pembayarannya.');
+        }
+
+        if ($booking->payment_status === Booking::PAYMENT_PAID) {
+            return redirect()->route('bookings.index')->with('info', 'Pembayaran booking ini sudah lunas.');
+        }
+
+        $booking->forceFill([
+            'payment_method' => null,
+            'payment_scheme' => null,
+            'payment_amount' => null,
+            'payment_token' => null,
+            'payment_order_id' => null,
+            'payment_expired_at' => null,
+            'payment_status' => Booking::PAYMENT_UNPAID,
+        ])->save();
+
+        AuditLog::record('payment_method_reset', 'Mengganti metode pembayaran booking #' . $booking->id, Booking::class, $booking->id);
+
+        return redirect()->route('payments.show', $booking)->with('success', 'Metode pembayaran dikosongkan. Silakan pilih metode pembayaran kembali.');
     }
 
     private function ensureCustomerOwnsBooking(Booking $booking): void

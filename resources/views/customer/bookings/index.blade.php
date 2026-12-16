@@ -23,13 +23,37 @@
             'completed' => ['label' => 'Refund Selesai', 'class' => 'bg-emerald-100 text-emerald-700'],
             'failed' => ['label' => 'Refund Gagal', 'class' => 'bg-red-100 text-red-700'],
         ];
-        $total = $bookings->count();
-        $active = $bookings->whereIn('status', ['pending', 'sopir_assigned'])->count();
-        $completed = $bookings->where('status', 'completed')->count();
-        $cancelled = $bookings->where('status', 'cancelled')->count();
+        $total = $countAll ?? $bookings->count();
+        $active = $countActive ?? $bookings->whereIn('status', ['pending', 'sopir_assigned'])->count();
+        $completed = $countCompleted ?? $bookings->where('status', 'completed')->count();
+        $cancelled = $countCancelled ?? $bookings->where('status', 'cancelled')->count();
     @endphp
 
     <div class="space-y-6" x-data="paymentStatusWatcher(@js(route('payments.statuses')))">
+        <form method="GET" action="{{ route('bookings.index') }}" class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-end">
+            <div class="sm:w-56">
+                <label for="filter_status" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Filter Status</label>
+                <select id="filter_status" name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700">
+                    <option value="">Semua Status ({{ $total }})</option>
+                    <option value="active" @selected(($filterStatus ?? '') === 'active')>Aktif ({{ $active }})</option>
+                    <option value="completed" @selected(($filterStatus ?? '') === 'completed')>Selesai ({{ $completed }})</option>
+                    <option value="cancelled" @selected(($filterStatus ?? '') === 'cancelled')>Dibatalkan ({{ $cancelled }})</option>
+                </select>
+            </div>
+            <div class="sm:w-56">
+                <label for="filter_payment" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-400">Filter Pembayaran</label>
+                <select id="filter_payment" name="payment" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700">
+                    <option value="">Semua Pembayaran</option>
+                    <option value="paid" @selected(($filterPayment ?? '') === 'paid')>Lunas</option>
+                    <option value="unpaid" @selected(($filterPayment ?? '') === 'unpaid')>Belum Lunas</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800">Terapkan</button>
+                <a href="{{ route('bookings.index') }}" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100">Reset</a>
+            </div>
+        </form>
+
         <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="font-[Barlow_Condensed] text-3xl font-semibold text-slate-900">Riwayat Booking</h1>
