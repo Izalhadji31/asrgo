@@ -95,7 +95,7 @@
                     <p class="mt-2">Silakan bayar langsung di kantor CV. IzalhadjiTravel. Setelah admin mengonfirmasi pembayaran, tiket pemesanan Anda akan diproses.</p>
                 </div>
                 <a href="{{ route('bookings.index') }}" class="mt-5 inline-flex rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-medium text-white">Lihat Pemesanan Saya</a>
-                <form action="{{ route('payments.reset', $booking) }}" method="POST" class="mt-3" onsubmit="return confirm('Kosongkan pilihan pembayaran dan pilih metode lain?')">
+                <form action="{{ route('payments.reset', $booking) }}" method="POST" class="mt-3" data-confirm="Kosongkan pilihan pembayaran dan pilih metode lain?">
                     @csrf
                     <button type="submit" class="text-sm font-medium text-blue-800 hover:underline">Ganti Metode Pembayaran</button>
                 </form>
@@ -110,7 +110,7 @@
                     Bayar Sekarang
                 </button>
                 <p class="mt-3 text-center text-sm text-slate-500" x-text="message"></p>
-                <form action="{{ route('payments.reset', $booking) }}" method="POST" class="mt-3 text-center" onsubmit="return confirm('Kosongkan pilihan pembayaran dan pilih metode lain?')">
+                <form action="{{ route('payments.reset', $booking) }}" method="POST" class="mt-3 text-center" data-confirm="Kosongkan pilihan pembayaran dan pilih metode lain?">
                     @csrf
                     <button type="submit" class="text-sm font-medium text-blue-800 hover:underline">Ganti Metode Pembayaran (pilih Cash)</button>
                 </form>

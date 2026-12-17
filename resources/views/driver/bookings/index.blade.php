@@ -118,7 +118,7 @@
                                                 @csrf
                                                 <button class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700">Terima</button>
                                             </form>
-                                            <form action="{{ route('driver.bookings.reject', $booking) }}" method="POST" onsubmit="return confirm('Tolak penugasan ini? Booking akan dikembalikan ke admin.')">
+                                            <form action="{{ route('driver.bookings.reject', $booking) }}" method="POST" data-confirm="Tolak penugasan ini? Booking akan dikembalikan ke admin.">
                                                 @csrf
                                                 <button class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50">Tolak</button>
                                             </form>

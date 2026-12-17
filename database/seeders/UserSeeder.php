@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
             ['Admin', 'admin@asrgo.test', 'admin'],
             ['Mitra', 'mitra@asrgo.test', 'mitra'],
             ['Imam Hasyim', 'driver@asrgo.test', 'driver'],
-            ['Customer', 'customer@asrgo.test', 'customer'],
+            ['Avisha', 'avisha@asrgo.test', 'customer'],
         ];
 
         // Akun demo: password diambil dari .env DEMO_ACCOUNT_PASSWORD (default "password" untuk demo sidang).

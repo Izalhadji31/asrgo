@@ -81,7 +81,7 @@
                                 <td class="px-5 py-4">
                                     <div class="flex items-center gap-2">
                                         <a href="{{ route('admin.routes.edit', $route) }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100">Edit</a>
-                                        <form action="{{ route('admin.routes.destroy', $route) }}" method="POST" onsubmit="return confirm('Hapus rute ini?')">
+                                        <form action="{{ route('admin.routes.destroy', $route) }}" method="POST" data-confirm="Hapus rute ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50">Hapus</button>

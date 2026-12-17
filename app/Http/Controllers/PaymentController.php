@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Throwable;
@@ -102,7 +103,7 @@ class PaymentController extends Controller
 
     public function statuses(): JsonResponse
     {
-        abort_unless(in_array(auth()->user()?->role, ['admin', 'customer'], true), 403);
+        abort_unless(in_array(Auth::user()?->role, ['admin', 'customer'], true), 403);
 
         $bookings = Booking::query()
             ->whereNotNull('payment_order_id')
@@ -111,8 +112,8 @@ class PaymentController extends Controller
                     ->orWhere('refund_status', Booking::REFUND_PENDING);
             })
             ->when(
-                auth()->user()->role === 'customer',
-                fn ($query) => $query->where('pelanggan_id', auth()->id())
+                Auth::user()->role === 'customer',
+                fn ($query) => $query->where('pelanggan_id', Auth::id())
             )
             ->get();
         $changed = false;
@@ -170,6 +171,6 @@ class PaymentController extends Controller
 
     private function ensureCustomerOwnsBooking(Booking $booking): void
     {
-        abort_unless(auth()->id() === $booking->pelanggan_id && auth()->user()?->role === 'customer', 403);
+        abort_unless(Auth::id() === $booking->pelanggan_id && Auth::user()?->role === 'customer', 403);
     }
 }

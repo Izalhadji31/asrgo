@@ -323,6 +323,37 @@ class BookingService
         ]);
     }
 
+    /**
+     * Terbitkan tiket kalau booking sudah lunas, ada kendaraan, belum punya tiket,
+     * dan belum dibatalkan/selesai. Dipakai tombol admin dan penerimaan sopir.
+     */
+    public function issueTicket(Booking $booking): ?Booking
+    {
+        if (in_array($booking->status, [Booking::STATUS_CANCELLED, Booking::STATUS_COMPLETED], true)) {
+            return null;
+        }
+
+        if ($booking->payment_status !== Booking::PAYMENT_PAID) {
+            return null;
+        }
+
+        if (! $booking->vehicle_id) {
+            return null;
+        }
+
+        if ($booking->ticket_number) {
+            return null;
+        }
+
+        $booking->transitionTo(Booking::STATUS_ASSIGNED);
+        $booking->update([
+            'ticket_number' => 'TKT-'.strtoupper(uniqid()),
+            'ticket_status' => Booking::TICKET_CREATED,
+        ]);
+
+        return $booking->fresh();
+    }
+
     public function assignDriver(Booking $booking, int $driverId): void
     {
         $booking->update([

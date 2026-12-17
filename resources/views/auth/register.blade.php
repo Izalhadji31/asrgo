@@ -7,7 +7,7 @@
             <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
                 <i class="fas fa-user text-blue-900 mr-2"></i>{{ __('Name') }}
             </label>
-            <input id="name" type="text" name="name" :value="old('name')" required autofocus autocomplete="name"
+            <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name"
                 class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition"
                 placeholder="{{ __('Masukkan nama lengkap') }}">
             @error('name')
@@ -20,25 +20,10 @@
             <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
                 <i class="fas fa-envelope text-blue-900 mr-2"></i>{{ __('Email') }}
             </label>
-            <input id="email" type="email" name="email" :value="old('email')" required autocomplete="username"
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username"
                 class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition"
                 placeholder="{{ __('nama@email.com') }}">
             @error('email')
-                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-            @enderror
-        </div>
-
-        <!-- Role Selection -->
-        <div>
-            <label for="role" class="block text-sm font-medium text-gray-700 mb-2">
-                <i class="fas fa-user-tag text-blue-900 mr-2"></i>{{ __('Daftar sebagai') }}
-            </label>
-            <select id="role" name="role"
-                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition bg-white">
-                <option value="customer">{{ __('Customer - Pelanggan') }}</option>
-                <option value="mitra">{{ __('Mitra - Partner') }}</option>
-            </select>
-            @error('role')
                 <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
             @enderror
         </div>
@@ -84,13 +69,4 @@
             <i class="fas fa-user-plus mr-2"></i>{{ __('Register') }}
         </button>
     </form>
-
-    <!-- Role Info -->
-    <div class="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-        <p class="text-sm font-medium text-gray-900 mb-2"><i class="fas fa-info-circle mr-1 text-blue-900"></i> {{ __('Informasi Role') }}:</p>
-        <div class="text-xs text-gray-700 space-y-1">
-            <p><strong>Customer:</strong> {{ __('Customer: Pesan layanan travel, rental mobil, dan airport transfer') }}</p>
-            <p><strong>Mitra:</strong> {{ __('Mitra: Kelola armada kendaraan dan terima pembagian pendapatan') }}</p>
-        </div>
-    </div>
 </x-guest-layout>

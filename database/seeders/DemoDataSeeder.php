@@ -27,7 +27,7 @@ class DemoDataSeeder extends Seeder
             return;
         }
 
-        $customer = User::where('email', 'customer@asrgo.test')->firstOrFail();
+        $customer = User::where('email', 'avisha@asrgo.test')->firstOrFail();
         $mitra = User::where('role', 'mitra')->firstOrFail();
 
         $rentalCars = Vehicle::where('layanan', 'rental')->orderBy('id')->get()->values();

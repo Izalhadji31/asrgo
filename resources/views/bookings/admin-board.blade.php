@@ -7,7 +7,6 @@
                 <h1 class="font-[Barlow_Condensed] text-3xl font-semibold text-blue-900">Papan Booking</h1>
                 <p class="text-sm text-slate-500">Daftar seluruh booking yang saat ini terdaftar di sistem.</p>
             </div>
-            <a href="{{ route('admin.dashboard') }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#E8A33D]">Kembali ke Ringkasan</a>
         </div>
 
         @if (session('success'))
@@ -426,7 +425,7 @@
                      @endif
 
                      @if ($booking->payment_status !== 'paid' && !in_array($booking->status, ['completed', 'cancelled'], true))
-                    <form action="{{ route('admin.bookings.mark-paid', $booking) }}" method="POST" onsubmit="return confirm('Konfirmasi pembayaran cash sudah diterima?')">
+                    <form action="{{ route('admin.bookings.mark-paid', $booking) }}" method="POST" data-confirm="Konfirmasi pembayaran cash sudah diterima?">
                         @csrf
                         <button class="w-full rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
                             Tandai Lunas (Bayar Cash)
@@ -439,17 +438,17 @@
                               <p class="mb-3 text-sm font-semibold text-orange-900">Review Pengajuan Refund</p>
                               <div class="flex flex-wrap gap-2">
                                   @if ($booking->payment_order_id)
-                                  <form action="{{ route('admin.bookings.refund.approve', $booking) }}" method="POST" class="flex-1" onsubmit="return confirm('Setujui refund dan ajukan ke Midtrans?')">
+                                  <form action="{{ route('admin.bookings.refund.approve', $booking) }}" method="POST" class="flex-1" data-confirm="Setujui refund dan ajukan ke Midtrans?">
                                       @csrf
                                       <button class="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Setujui & Proses</button>
                                   </form>
                                   @else
-                                  <form action="{{ route('admin.bookings.refund.manual', $booking) }}" method="POST" class="flex-1" onsubmit="return confirm('Konfirmasi dana tunai sudah diserahkan ke pelanggan?')">
+                                  <form action="{{ route('admin.bookings.refund.manual', $booking) }}" method="POST" class="flex-1" data-confirm="Konfirmasi dana tunai sudah diserahkan ke pelanggan?">
                                       @csrf
                                       <button class="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Tandai Refund Tunai Selesai</button>
                                   </form>
                                   @endif
-                                  <form action="{{ route('admin.bookings.refund.reject', $booking) }}" method="POST" class="flex-1" onsubmit="return confirm('Tolak pengajuan refund ini?')">
+                                  <form action="{{ route('admin.bookings.refund.reject', $booking) }}" method="POST" class="flex-1" data-confirm="Tolak pengajuan refund ini?">
                                       @csrf
                                       <input type="text" name="refund_rejection_reason" minlength="5" maxlength="1000" required placeholder="Alasan penolakan" class="mb-2 w-full rounded-lg border border-red-200 px-3 py-2 text-xs">
                                       <button class="w-full rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Tolak Pengajuan</button>
@@ -459,14 +458,14 @@
                       @endif
 
                       @if ($booking->payment_status === 'paid' && $booking->payment_order_id && !in_array($booking->status, ['completed', 'cancelled'], true) && in_array($booking->refund_status, ['none', 'failed'], true))
-                      <form action="{{ route('admin.bookings.refund', $booking) }}" method="POST" onsubmit="return confirm('Ajukan refund penuh untuk booking ini?')">
+                      <form action="{{ route('admin.bookings.refund', $booking) }}" method="POST" data-confirm="Ajukan refund penuh untuk booking ini?">
                           @csrf
                           <button class="w-full rounded-lg border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50">Refund Langsung via Midtrans</button>
                       </form>
                       @endif
 
                       @if (in_array($booking->payment_status, ['unpaid', 'failed', 'expired'], true))
-                      <form action="{{ route('admin.bookings.cancel', $booking) }}" method="POST" onsubmit="return confirm('Batalkan booking ini? Customer akan dinotifikasi.')">
+                      <form action="{{ route('admin.bookings.cancel', $booking) }}" method="POST" data-confirm="Batalkan booking ini? Customer akan dinotifikasi.">
                           @csrf
                           <button class="w-full rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700">Batalkan Booking</button>
                       </form>

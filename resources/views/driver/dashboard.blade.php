@@ -107,7 +107,7 @@
                                     </td>
                                     <td class="px-5 py-4">
                                         @if (!$departure)
-                                            <form action="{{ route('driver.route-assignments.depart', [$assignment, $vehicle]) }}" method="POST" onsubmit="return confirm('Tandai kendaraan ini sudah berangkat?')">
+                                            <form action="{{ route('driver.route-assignments.depart', [$assignment, $vehicle]) }}" method="POST" data-confirm="Tandai kendaraan ini sudah berangkat?">
                                                 @csrf
                                                 <button class="rounded-lg bg-blue-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-800">Berangkat</button>
                                             </form>

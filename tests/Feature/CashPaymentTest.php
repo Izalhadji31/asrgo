@@ -109,6 +109,74 @@ class CashPaymentTest extends TestCase
         $this->assertNotNull($booking->ticket_number);
     }
 
+    public function test_driver_accepting_assignment_auto_generates_ticket_for_paid_booking(): void
+    {
+        $driver = User::factory()->create(['role' => 'driver']);
+        $customer = User::factory()->create(['role' => 'customer']);
+        $vehicle = \App\Models\Vehicle::create([
+            'mitra_id' => User::factory()->create(['role' => 'mitra'])->id,
+            'nama' => 'Toyota Avanza',
+            'plat_nomor' => 'EB 2222 BB',
+            'jenis' => 'minibus',
+            'kapasitas_penumpang' => 7,
+            'status' => 'tersedia',
+            'harga_sewa_tanpa_sopir_per_hari' => 400000,
+            'harga_sewa_dengan_sopir_per_hari' => 500000,
+            'sopir_id' => $driver->id,
+            'is_approved' => true,
+        ]);
+        $booking = $this->booking($customer, [
+            'vehicle_id' => $vehicle->id,
+            'sopir_id' => $driver->id,
+            'payment_status' => Booking::PAYMENT_PAID,
+            'payment_method' => Booking::PAYMENT_METHOD_CASH,
+            'payment_amount' => 300000,
+            'payment_paid_at' => now(),
+        ]);
+
+        $this->actingAs($driver)
+            ->post(route('driver.bookings.accept', $booking))
+            ->assertRedirect();
+
+        $booking->refresh();
+        $this->assertNotNull($booking->driver_confirmed_at);
+        $this->assertSame(Booking::TICKET_CREATED, $booking->ticket_status);
+        $this->assertNotNull($booking->ticket_number);
+        $this->assertSame(Booking::STATUS_ASSIGNED, $booking->status);
+    }
+
+    public function test_driver_accepting_assignment_does_not_generate_ticket_when_unpaid(): void
+    {
+        $driver = User::factory()->create(['role' => 'driver']);
+        $customer = User::factory()->create(['role' => 'customer']);
+        $vehicle = \App\Models\Vehicle::create([
+            'mitra_id' => User::factory()->create(['role' => 'mitra'])->id,
+            'nama' => 'Toyota Avanza',
+            'plat_nomor' => 'EB 3333 CC',
+            'jenis' => 'minibus',
+            'kapasitas_penumpang' => 7,
+            'status' => 'tersedia',
+            'harga_sewa_tanpa_sopir_per_hari' => 400000,
+            'harga_sewa_dengan_sopir_per_hari' => 500000,
+            'sopir_id' => $driver->id,
+            'is_approved' => true,
+        ]);
+        $booking = $this->booking($customer, [
+            'vehicle_id' => $vehicle->id,
+            'sopir_id' => $driver->id,
+            'payment_status' => Booking::PAYMENT_UNPAID,
+        ]);
+
+        $this->actingAs($driver)
+            ->post(route('driver.bookings.accept', $booking))
+            ->assertRedirect();
+
+        $booking->refresh();
+        $this->assertNotNull($booking->driver_confirmed_at);
+        $this->assertNull($booking->ticket_number);
+        $this->assertSame(Booking::TICKET_NOT_CREATED, $booking->ticket_status);
+    }
+
     private function booking(User $customer, array $attributes = []): Booking
     {
         return Booking::create(array_merge([

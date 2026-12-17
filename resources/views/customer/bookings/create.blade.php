@@ -107,6 +107,7 @@
              this.selectedVehicleHarga = 0;
              this.selectedVehicleHargaTanpaSopir = 0;
              this.selectedVehicleHargaDenganSopir = 0;
+             this.selectedVehicleHasSopir = false;
              this.selectedDuration = null;
 
              if (type === 'travel' && (!this.travelDate || this.travelDate < this.minimumTravelDate)) {
@@ -144,6 +145,7 @@
                  this.selectedVehicleHargaTanpaSopir = Number(initialVehicle.harga_tanpa_sopir || 0);
                  this.selectedVehicleHargaDenganSopir = Number(initialVehicle.harga_dengan_sopir || 0);
                  this.selectedVehicleHasSopir = Boolean(initialVehicle.has_sopir);
+                 if (!this.selectedVehicleHasSopir) this.withDriver = '0';
              }
          },
          isSessionTimeAvailable(session) {
@@ -284,6 +286,7 @@
             this.selectedVehicleHargaTanpaSopir = Number(vehicle.harga_tanpa_sopir || 0);
             this.selectedVehicleHargaDenganSopir = Number(vehicle.harga_dengan_sopir || 0);
             this.selectedVehicleHasSopir = Boolean(vehicle.has_sopir);
+            if (!this.selectedVehicleHasSopir) this.withDriver = '0';
             $dispatch('close-modal', 'vehicle-picker');
           },
          selectDuration(el) {
@@ -438,8 +441,8 @@
                          <template x-for="(p, i) in passengers" :key="i">
                              <div class="mb-2 flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center">
                                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-900 text-xs font-semibold text-white" x-text="i + 1"></span>
-                                 <input type="text" :name="`passengers[${i}][nama]`" x-model="passengers[i].nama" placeholder="Nama penumpang" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700" :required="serviceType === 'travel'">
-                                 <input type="text" :name="`passengers[${i}][no_hp]`" x-model="passengers[i].no_hp" placeholder="No. HP (contoh: 081234567890)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700" :required="serviceType === 'travel'">
+                                 <input type="text" :name="`passengers[${i}][nama]`" x-model="passengers[i].nama" placeholder="Nama penumpang" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700" :required="serviceType === 'travel'" :disabled="serviceType !== 'travel'">
+                                 <input type="text" :name="`passengers[${i}][no_hp]`" x-model="passengers[i].no_hp" placeholder="No. HP (contoh: 081234567890)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700" :required="serviceType === 'travel'" :disabled="serviceType !== 'travel'">
                              </div>
                          </template>
                          @error('passengers') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
@@ -537,7 +540,7 @@
                         <label class="mb-1.5 block text-sm font-medium text-slate-700">Opsi Sopir</label>
                         <div class="flex gap-3">
                             <label class="flex-1 cursor-pointer rounded-xl border-2 px-4 py-3 text-center transition has-[:checked]:border-blue-900 has-[:checked]:bg-blue-50">
-                                <input type="radio" name="with_driver" value="1" x-model="withDriver" @checked(old('with_driver', '1') === '1') class="sr-only" x-bind:disabled="serviceType !== 'rental'">
+                                <input type="radio" name="with_driver" value="1" x-model="withDriver" @checked(old('with_driver', '1') === '1') class="sr-only" x-bind:disabled="serviceType !== 'rental' || (selectedVehicleId && !selectedVehicleHasSopir)">
                                 <div class="flex items-center justify-center gap-2">
                                     <i class="fas fa-user-tie text-blue-700"></i>
                                     <span class="text-sm font-semibold text-slate-700">Dengan Sopir</span>

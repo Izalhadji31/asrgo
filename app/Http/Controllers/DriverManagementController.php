@@ -26,9 +26,11 @@ class DriverManagementController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+
         $validated = $request->validate([
             'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email'    => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Nama wajib diisi',
@@ -56,10 +58,11 @@ class DriverManagementController extends Controller
             abort(404);
         }
 
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+
         $validated = $request->validate([
             'name'        => ['required', 'string', 'max:255'],
-            'email'       => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,' . $driver->id],
-            'sesi_travel' => ['required', 'in:pagi,siang,keduanya'],
+            'email'       => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $driver->id],
             'is_active'   => ['required', 'in:0,1'],
             'password'    => ['nullable', 'confirmed', 'min:8'],
         ], [
@@ -70,7 +73,6 @@ class DriverManagementController extends Controller
         $data = [
             'name'        => $validated['name'],
             'email'       => $validated['email'],
-            'sesi_travel' => $validated['sesi_travel'],
             'is_active'   => (bool) $validated['is_active'],
         ];
 

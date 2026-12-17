@@ -36,7 +36,6 @@
                 <h1 class="font-[Barlow_Condensed] text-3xl font-semibold text-blue-900">Bagi Hasil</h1>
                 <p class="text-sm text-slate-500">Atur pembagian pendapatan antara platform dan mitra.</p>
             </div>
-            <a href="{{ route('admin.dashboard') }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#E8A33D]">Kembali ke Ringkasan</a>
         </div>
 
         <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -133,7 +132,7 @@
                                     <td class="px-5 py-4">
                                         <div class="flex flex-wrap gap-2">
                                             <a href="{{ route('admin.revenue-shares.edit', $share) }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100">Edit</a>
-                                            <form action="{{ route('admin.revenue-shares.destroy', $share) }}" method="POST" class="inline" onsubmit="return confirm('Hapus data ini?')">
+                                            <form action="{{ route('admin.revenue-shares.destroy', $share) }}" method="POST" class="inline" data-confirm="Hapus data ini?">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button class="rounded-lg bg-[#C1443C] px-3 py-2 text-sm font-medium text-white transition hover:opacity-90">Hapus</button>

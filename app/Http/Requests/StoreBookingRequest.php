@@ -41,9 +41,9 @@ class StoreBookingRequest extends FormRequest
             'session'         => ['required_if:service_type,travel', 'nullable', 'in:pagi,siang'],
             'with_driver'     => ['nullable', 'boolean'],
             'duration'        => ['required_if:service_type,rental', 'nullable', 'numeric', 'in:0.5,1,2,3,4,5,6,7'],
-            'passengers'      => ['nullable', 'array', 'min:1'],
-            'passengers.*.nama' => ['required', 'string', 'max:100'],
-            'passengers.*.no_hp' => ['required', 'string', 'max:20'],
+            'passengers'      => ['exclude_unless:service_type,travel', 'nullable', 'array', 'min:1'],
+            'passengers.*.nama' => ['exclude_unless:service_type,travel', 'required', 'string', 'max:100'],
+            'passengers.*.no_hp' => ['exclude_unless:service_type,travel', 'required', 'string', 'max:20'],
             'contact_hp'      => ['required_if:service_type,rental', 'nullable', 'string', 'max:20'],
         ];
     }

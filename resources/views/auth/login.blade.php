@@ -14,7 +14,7 @@
             <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
                 <i class="fas fa-envelope text-blue-900 mr-2"></i>{{ __('Email') }}
             </label>
-            <input id="email" type="email" name="email" :value="old('email')" required autofocus autocomplete="username"
+            <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
                 class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition"
                 placeholder="{{ __('nama@email.com') }}">
             @error('email')

@@ -38,7 +38,6 @@
             </div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('admin.reports.print') }}" target="_blank" class="rounded-lg bg-blue-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-[#E8A33D]">Cetak PDF</a>
-                <a href="{{ route('admin.dashboard') }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#E8A33D]">Kembali ke Ringkasan</a>
             </div>
         </div>
 
@@ -149,7 +148,7 @@
                                 </td>
                                 <td class="px-5 py-4">
                                     @if ($payout->status_pencairan === 'pending')
-                                        <form action="{{ route('admin.payouts.pay', $payout) }}" method="POST" onsubmit="return confirm('Tandai lunas payout ini?')">
+                                        <form action="{{ route('admin.payouts.pay', $payout) }}" method="POST" data-confirm="Tandai lunas payout ini?">
                                             @csrf
                                             <button class="rounded-lg bg-[#3F7D6C] px-3 py-1 text-xs font-medium text-white transition hover:opacity-90">Lunas</button>
                                         </form>

@@ -160,16 +160,18 @@
     <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 class="font-[Barlow_Condensed] text-2xl font-semibold text-blue-900">Aksi</h2>
         <div class="mt-4 flex flex-wrap items-center gap-3">
-            @if (in_array($booking->payment_status, ['unpaid', 'failed', 'expired'], true))
-                <a href="{{ route('payments.show', $booking) }}" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800">Bayar Sekarang</a>
-                <form action="{{ route('bookings.cancel', $booking) }}" method="POST" onsubmit="return confirm('Batalkan booking ini?')">
-                    @csrf
-                    <button class="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50">Batalkan Booking</button>
-                </form>
-            @elseif ($booking->payment_status === 'pending')
-                <a href="{{ route('payments.show', $booking) }}" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800">
-                    {{ $booking->payment_token && $booking->payment_expired_at?->isFuture() ? 'Lanjutkan Pembayaran' : 'Buka Pembayaran' }}
-                </a>
+            @if (! in_array($booking->status, ['cancelled', 'completed'], true))
+                @if (in_array($booking->payment_status, ['unpaid', 'failed', 'expired'], true))
+                    <a href="{{ route('payments.show', $booking) }}" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800">Bayar Sekarang</a>
+                    <form action="{{ route('bookings.cancel', $booking) }}" method="POST" data-confirm="Batalkan booking ini?">
+                        @csrf
+                        <button class="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50">Batalkan Booking</button>
+                    </form>
+                @elseif ($booking->payment_status === 'pending')
+                    <a href="{{ route('payments.show', $booking) }}" class="rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800">
+                        {{ $booking->payment_token && $booking->payment_expired_at?->isFuture() ? 'Lanjutkan Pembayaran' : 'Buka Pembayaran' }}
+                    </a>
+                @endif
             @endif
 
             @if ($booking->ticket_number)

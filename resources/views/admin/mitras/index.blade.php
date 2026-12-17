@@ -58,7 +58,7 @@
                                 <button class="rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800">Simpan</button>
                             </form>
                         </details>
-                        <form action="{{ route('admin.mitras.destroy', $mitra) }}" method="POST" onsubmit="return confirm('Hapus akun mitra {{ $mitra->name }}? Unit kendaraan harus kosong terlebih dahulu.')">
+                        <form action="{{ route('admin.mitras.destroy', $mitra) }}" method="POST" data-confirm="Hapus akun mitra {{ $mitra->name }}? Unit kendaraan harus kosong terlebih dahulu.">
                             @csrf
                             @method('DELETE')
                             <button class="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50">Hapus Mitra</button>

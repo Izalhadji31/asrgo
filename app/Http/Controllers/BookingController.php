@@ -473,13 +473,13 @@ class BookingController extends Controller
             return back()->with('info', 'Tiket sudah dibuat sebelumnya.');
         }
 
-        $booking->transitionTo(Booking::STATUS_ASSIGNED);
-        $booking->update([
-            'ticket_number' => 'TKT-'.strtoupper(uniqid()),
-            'ticket_status' => Booking::TICKET_CREATED,
-        ]);
+        $issued = $this->bookingService->issueTicket($booking);
 
-        AuditLog::record('generate_ticket', 'Membuat tiket '.$booking->ticket_number.' untuk booking #'.$booking->id, Booking::class, $booking->id);
+        if (! $issued) {
+            return back()->withErrors(['booking' => 'Tiket tidak dapat dibuat untuk booking ini.']);
+        }
+
+        AuditLog::record('generate_ticket', 'Membuat tiket '.$issued->ticket_number.' untuk booking #'.$booking->id, Booking::class, $booking->id);
 
         return back()->with('success', 'Tiket berhasil dibuat.');
     }
@@ -763,6 +763,19 @@ class BookingController extends Controller
                 Booking::class,
                 $booking->id
             );
+
+            $issued = $this->bookingService->issueTicket($booking);
+
+            if ($issued) {
+                AuditLog::record(
+                    'generate_ticket',
+                    'Tiket '.$issued->ticket_number.' dibuat otomatis setelah sopir '.Auth::user()->name.' menerima penugasan booking #'.$booking->id,
+                    Booking::class,
+                    $booking->id
+                );
+
+                return back()->with('success', 'Penugasan diterima. Tiket sudah dibuat otomatis.');
+            }
         }
 
         return back()->with('success', 'Penugasan diterima. Terima kasih.');

@@ -60,7 +60,7 @@
                             </td>
                             <td class="max-w-xs px-5 py-4 text-slate-600">{{ $review->komentar ?? '-' }}</td>
                             <td class="px-5 py-4">
-                                <form action="{{ route('admin.reviews.destroy', $review) }}" method="POST" onsubmit="return confirm('Hapus ulasan ini?')">
+                                <form action="{{ route('admin.reviews.destroy', $review) }}" method="POST" data-confirm="Hapus ulasan ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50">Hapus</button>

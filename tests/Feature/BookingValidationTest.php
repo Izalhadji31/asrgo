@@ -89,6 +89,83 @@ class BookingValidationTest extends TestCase
         $this->assertSame(today()->addDays(2)->toDateString(), $booking->tanggal_selesai->toDateString());
     }
 
+    public function test_rental_booking_is_not_blocked_by_hidden_passenger_fields(): void
+    {
+        // Regresi: form rental tetap mengirim passengers[0][nama]/no_hp (disembunyikan Alpine),
+        // dulu aturan required penumpang ikut jalan dan menolak booking rental.
+        $customer = User::factory()->create(['role' => 'customer']);
+        $mitra = User::factory()->create(['role' => 'mitra']);
+        $vehicle = Vehicle::create([
+            'mitra_id' => $mitra->id,
+            'nama' => 'Mobil Rental Tanpa Sopir',
+            'plat_nomor' => 'ABC 2002',
+            'jenis' => 'MPV',
+            'kapasitas_penumpang' => 7,
+            'status' => 'tersedia',
+            'harga_sewa_tanpa_sopir_per_hari' => 300000,
+            'harga_sewa_dengan_sopir_per_hari' => 400000,
+            'is_approved' => true,
+        ]);
+        $date = today()->addDay()->toDateString();
+
+        $response = $this->actingAs($customer)->post(route('bookings.store'), [
+            'service_type' => 'rental',
+            'contact_hp' => '081234567890',
+            'vehicle_id' => $vehicle->id,
+            'tanggal_mulai' => $date,
+            'with_driver' => '0',
+            'duration' => '1',
+            'passengers' => [
+                ['nama' => $customer->name, 'no_hp' => ''],
+            ],
+        ]);
+
+        $booking = Booking::latest('id')->first();
+        $response->assertSessionHasNoErrors();
+        $response->assertRedirect(route('payments.show', $booking));
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'service_type' => 'rental',
+            'contact_hp' => '081234567890',
+            'total_harga' => 300000,
+        ]);
+    }
+
+    public function test_cancelled_booking_has_no_pay_or_cancel_actions(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer']);
+        $mitra = User::factory()->create(['role' => 'mitra']);
+        $vehicle = Vehicle::create([
+            'mitra_id' => $mitra->id,
+            'nama' => 'Mobil Dibatalkan',
+            'plat_nomor' => 'ABC 3003',
+            'jenis' => 'MPV',
+            'kapasitas_penumpang' => 7,
+            'status' => 'tersedia',
+            'harga_sewa_tanpa_sopir_per_hari' => 200000,
+            'harga_sewa_dengan_sopir_per_hari' => 250000,
+            'is_approved' => true,
+        ]);
+
+        $booking = Booking::create([
+            'pelanggan_id' => $customer->id,
+            'vehicle_id' => $vehicle->id,
+            'service_type' => 'rental',
+            'tanggal_mulai' => today()->addDay()->toDateString(),
+            'tanggal_selesai' => today()->addDays(2)->toDateString(),
+            'status' => 'cancelled',
+            'payment_status' => 'unpaid',
+            'total_harga' => 200000,
+        ]);
+
+        $response = $this->actingAs($customer)->get(route('bookings.show', $booking));
+
+        $response->assertOk();
+        $response->assertSee('Booking ini sudah dibatalkan.');
+        $response->assertDontSee('Bayar Sekarang');
+        $response->assertDontSee('Batalkan Booking');
+    }
+
     public function test_driver_assignment_is_rejected_when_driver_has_conflict(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

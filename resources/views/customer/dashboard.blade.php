@@ -130,7 +130,7 @@
                                          @if (in_array($booking->payment_status, ['unpaid', 'failed', 'expired'], true))
                                              <div class="flex items-center gap-2">
                                                  <a href="{{ route('payments.show', $booking) }}" class="rounded-lg bg-blue-900 px-3 py-1.5 text-xs font-medium text-white">Bayar</a>
-                                                 <form action="{{ route('bookings.cancel', $booking) }}" method="POST" onsubmit="return confirm('Batalkan booking ini?')">
+                                                 <form action="{{ route('bookings.cancel', $booking) }}" method="POST" data-confirm="Batalkan booking ini?">
                                                      @csrf
                                                      <button class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600">Batal</button>
                                                  </form>

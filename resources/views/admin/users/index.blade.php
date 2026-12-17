@@ -86,7 +86,7 @@
                                             <button type="submit" class="rounded-lg bg-[#E8A33D] px-3 py-1.5 text-xs font-semibold text-blue-900 transition hover:opacity-90">Simpan Password Baru</button>
                                         </form>
                                     </details>
-                                    <form action="{{ route('admin.users.toggle-active', $user) }}" method="POST" onsubmit="return confirm('{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }} user ini?')">
+                                    <form action="{{ route('admin.users.toggle-active', $user) }}" method="POST" data-confirm="{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }} user ini?">
                                         @csrf
                                         @if ($user->is_active)
                                             <button class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50">Nonaktifkan</button>

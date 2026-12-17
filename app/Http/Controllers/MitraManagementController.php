@@ -26,9 +26,11 @@ class MitraManagementController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+
         $validated = $request->validate([
             'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email'    => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Nama wajib diisi',
@@ -56,9 +58,11 @@ class MitraManagementController extends Controller
             abort(404);
         }
 
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
+
         $validated = $request->validate([
             'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email,' . $mitra->id],
+            'email'    => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $mitra->id],
             'password' => ['nullable', 'confirmed', 'min:8'],
         ], [
             'password.min' => 'Password minimal 8 karakter',

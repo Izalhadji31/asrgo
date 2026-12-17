@@ -256,7 +256,7 @@
 
             <div class="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-sm text-slate-600">Harga di atas adalah kisaran pasar di Ende. Tarif tanpa sopir lebih rendah, dan tarif travel antar kota mengikuti rute yang tersedia.</p>
-                <a href="{{ route('register') }}" class="whitespace-nowrap rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800">Daftar sebagai mitra</a>
+                <a href="{{ route('register') }}" class="whitespace-nowrap rounded-lg bg-blue-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-800">Daftar Sekarang</a>
             </div>
         </section>
 

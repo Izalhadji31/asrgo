@@ -15,7 +15,6 @@
                 <h1 class="font-[Barlow_Condensed] text-3xl font-semibold text-blue-900">Kelola Armada</h1>
                 <p class="text-sm text-slate-500">Pantau armada per mitra dan tugaskan sopir ke kendaraan.</p>
             </div>
-            <a href="{{ route('admin.dashboard') }}" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100">Kembali ke Ringkasan</a>
         </div>
 
         <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -171,7 +170,7 @@
                                     </td>
                                     <td class="px-5 py-4">
                                         @if ($vehicle->is_delete_requested)
-                                            <form action="{{ route('admin.vehicles.delete-approve', $vehicle) }}" method="POST" class="inline" onsubmit="return confirm('Setujui penghapusan unit ini?')">
+                                            <form action="{{ route('admin.vehicles.delete-approve', $vehicle) }}" method="POST" class="inline" data-confirm="Setujui penghapusan unit ini?">
                                                 @csrf
                                                 <button class="rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-red-700">Setujui Hapus</button>
                                             </form>
